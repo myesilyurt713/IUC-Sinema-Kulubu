@@ -15,16 +15,36 @@ Kulübün film yazılarının yayınlandığı sade ve hızlı bir site. Yazıla
 | `.pages.yml` | Yazar paneli (Pages CMS) ayarları |
 | `netlify.toml` | Netlify yayın ayarları |
 
-## Yazı ekleme
+## Sayfalar
 
-En kolay yol yazar panelidir:
+- `/` – karşılama sayfası: **Okur olarak gir** ve **Yönetici girişi**
+- `/yazilar/` – yazıların listelendiği ana sayfa
+- `/yonetici/` – yönetici girişi, şifre yenileme ve kayıt
+- `/yonetici/panel/` – yazı ekleme, düzenleme ve silme
 
-1. https://app.pagescms.org adresine gidip GitHub hesabıyla giriş yapın.
-2. Bu depoyu seçin.
-3. **Film yazıları → Yeni** ile yazıyı yazın, **Kaydet**'e basın.
-4. Netlify siteyi 1–2 dakika içinde günceller.
+## Yönetici sistemi
 
-Bir yazıyı yayınlamadan saklamak için **Taslak** kutusunu işaretleyin.
+Yöneticiler e-posta ve şifreyle giriş yapar (Netlify Identity). Kayıt yalnızca **özel kodla** yapılabilir:
+kod, Netlify'da `ADMIN_INVITE_CODE` ortam değişkeninde saklanır ve `netlify/functions/identity-validate.js`
+her kayıtta bunu kontrol eder. Panelden kaydedilen yazılar `netlify/functions/posts.js` ile GitHub
+deposuna yazılır; Netlify siteyi 1–2 dakika içinde yeniden yayınlar.
+
+### Netlify'da gerekli ayarlar
+
+| Ayar | Değer |
+|---|---|
+| Identity | Açık, kayıt (Registration) **Open** |
+| `ADMIN_INVITE_CODE` | Yönetici kodu (yalnızca yöneticilerle paylaşın) |
+| `GITHUB_TOKEN` | Bu depoya "Contents: Read and write" izni olan GitHub erişim anahtarı |
+| `GITHUB_REPO` | `myesilyurt713/IUC-Sinema-Kulubu` |
+| E-posta şablonları (isteğe bağlı) | Onay: `/eposta/onay.html`, Şifre yenileme: `/eposta/sifre.html` |
+
+Yönetici kodunu değiştirmek için Netlify'da `ADMIN_INVITE_CODE` değerini güncelleyip siteyi yeniden yayınlamak yeterli.
+Eski kodla artık kayıt yapılamaz; mevcut yöneticiler etkilenmez.
+
+### Alternatif: Pages CMS
+
+GitHub hesabı olanlar https://app.pagescms.org üzerinden de yazı ekleyebilir (`.pages.yml`).
 
 ### Yazı alanları
 

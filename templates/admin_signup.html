@@ -1,0 +1,58 @@
+{% extends "_admin.html" %}
+{% block card %}
+<p class="eyebrow">Yönetici</p>
+<h1>Yönetici kaydı</h1>
+<p class="muted auth-lead">Yönetici olabilmek için kulüp yönetiminden aldığın <strong>özel kodu</strong> girmen gerekiyor.</p>
+<form id="signup" class="form" novalidate>
+  <label>Ad Soyad <small>(yazılarında yazar adı olarak görünür)</small>
+    <input type="text" name="name" autocomplete="name" required maxlength="60">
+  </label>
+  <label>E-posta
+    <input type="email" name="email" autocomplete="email" required>
+  </label>
+  <label>Şifre <small>(en az 8 karakter)</small>
+    <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+  </label>
+  <label>Şifre (tekrar)
+    <input type="password" name="password2" autocomplete="new-password" minlength="8" required>
+  </label>
+  <label>Yönetici kodu
+    <input type="text" name="code" autocomplete="off" required>
+  </label>
+  <p class="note" id="msg" hidden></p>
+  <button class="btn btn-block" type="submit">Kayıt ol</button>
+</form>
+<div class="done" id="done" hidden>
+  <h2>Neredeyse tamam!</h2>
+  <p>E-posta adresine bir onay bağlantısı gönderdik. Bağlantıya tıkladığında hesabın açılacak. E-postayı göremezsen gereksiz (spam) klasörüne de bak.</p>
+</div>
+<p class="auth-back"><a href="/yonetici/">← Yönetici girişine dön</a></p>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  const form = document.getElementById("signup");
+  const msg = document.getElementById("msg");
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = form.name.value.trim(), email = form.email.value.trim();
+    const p1 = form.password.value, p2 = form.password2.value, code = form.code.value.trim();
+    if (!name || !email || !p1 || !code) return Auth.ui.note(msg, "Lütfen bütün alanları doldur.", "error");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Auth.ui.note(msg, "Geçerli bir e-posta adresi yaz.", "error");
+    if (p1.length < 8) return Auth.ui.note(msg, "Şifre en az 8 karakter olmalı.", "error");
+    if (p1 !== p2) return Auth.ui.note(msg, "Şifreler birbiriyle aynı değil.", "error");
+    Auth.ui.busy(form, true, "Kaydediliyor…");
+    Auth.signup(name, email, p1, code)
+      .then(user => {
+        if (user && user.confirmed_at) {
+          return Auth.login(email, p1).then(() => location.replace("/yonetici/panel/"));
+        }
+        form.hidden = true;
+        document.querySelector(".auth-lead").hidden = true;
+        document.getElementById("done").hidden = false;
+      })
+      .catch(err => { Auth.ui.note(msg, err.message, "error"); Auth.ui.busy(form, false); });
+  });
+}
+</script>
+{% endblock %}

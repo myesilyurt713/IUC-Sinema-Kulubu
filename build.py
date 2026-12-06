@@ -24,6 +24,9 @@ ROOT = Path(__file__).parent
 CONTENT = ROOT / "content"
 OUT = ROOT / "dist"
 
+GENRES = ["Dram", "Komedi", "Korku", "Gerilim", "Bilim Kurgu", "Fantastik", "Romantik", "Suç",
+          "Gizem", "Aksiyon", "Macera", "Savaş", "Western", "Müzikal", "Animasyon", "Belgesel",
+          "Tarih", "Biyografi", "Kısa Film"]
 MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz",
              "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 TR_MAP = str.maketrans({"ı": "i", "İ": "i", "ş": "s", "Ş": "s", "ğ": "g", "Ğ": "g",
@@ -216,7 +219,14 @@ def main() -> None:
     def render(tpl, rel, **ctx):
         write(rel, env.get_template(tpl).render(**common, **ctx))
 
-    render("index.html", "/", posts=posts, page_title=None)
+    render("landing.html", "/", posts=posts, page_title=None)
+    render("index.html", "/yazilar/", posts=posts, page_title="Yazılar")
+    for tpl, rel, title in [("admin_login.html", "/yonetici/", "Yönetici girişi"),
+                            ("admin_signup.html", "/yonetici/kayit/", "Yönetici kaydı"),
+                            ("admin_forgot.html", "/yonetici/sifre/", "Şifre yenileme"),
+                            ("admin_verify.html", "/yonetici/dogrula/", "Hesap doğrulama"),
+                            ("admin_panel.html", "/yonetici/panel/", "Yönetici paneli")]:
+        render(tpl, rel, page_title=title, genre_names=GENRES)
     for p in posts:
         render("post.html", p["url"], post=p, page_title=p["title"])
     for kind, label, items in [("tur", "Tür", genres), ("etiket", "Etiket", tags),
@@ -249,7 +259,7 @@ def main() -> None:
             f"<description>{html.escape(p['summary'])}</description></item>")
     feed = ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>'
-            f"<title>{html.escape(site.get('title', ''))}</title><link>{base}/</link>"
+            f"<title>{html.escape(site.get('title', ''))}</title><link>{base}/yazilar/</link>"
             f"<description>{html.escape(site.get('description', ''))}</description><language>tr</language>"
             + "".join(items) + "</channel></rss>\n")
     write("/feed.xml", feed)

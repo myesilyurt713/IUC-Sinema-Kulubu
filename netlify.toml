@@ -1,6 +1,7 @@
 [build]
   command = "pip install -r requirements.txt && python build.py"
   publish = "dist"
+  functions = "netlify/functions"
 
 [build.environment]
   PYTHON_VERSION = "3.11"
@@ -9,3 +10,12 @@
   for = "/css/*"
   [headers.values]
     Cache-Control = "public, max-age=3600"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/yonetici/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"

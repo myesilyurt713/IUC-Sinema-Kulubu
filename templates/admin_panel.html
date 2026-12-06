@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block head %}
+<meta name="robots" content="noindex, nofollow">
+<script src="/js/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="panel wrap" id="panel" data-genres='{{ genre_names|tojson }}'>
+  <div class="panel-top">
+    <div>
+      <p class="eyebrow">Yönetici paneli</p>
+      <h1 id="hello">Hoş geldin</h1>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn-ghost" href="/yazilar/" target="_blank" rel="noopener">Siteyi gör</a>
+      <button class="btn btn-ghost" id="logout" type="button">Çıkış yap</button>
+    </div>
+  </div>
+  <p class="note" id="flash" hidden></p>
+
+  <!-- yazı listesi -->
+  <div id="listView">
+    <div class="section-head">
+      <h2>Yazılar</h2>
+      <button class="btn" id="newPost" type="button">+ Yeni yazı</button>
+    </div>
+    <p class="muted" id="listState">Yazılar yükleniyor…</p>
+    <ul class="post-list" id="postList"></ul>
+  </div>
+
+  <!-- yazı düzenleyici -->
+  <form id="editor" class="editor" hidden novalidate>
+    <div class="section-head">
+      <h2 id="editorTitle">Yeni yazı</h2>
+      <button class="btn btn-ghost" type="button" id="cancel">← Listeye dön</button>
+    </div>
+
+    <div class="editor-grid">
+      <div class="editor-main">
+        <label>Yazının başlığı
+          <input name="title" required maxlength="140" placeholder="Örn. Bir bisiklet, bir şehir ve kaybolan bir onur">
+        </label>
+        <label>Kısa özet <small>(ana sayfadaki kartta görünür)</small>
+          <textarea name="summary" rows="2" maxlength="300"></textarea>
+        </label>
+
+        <div class="md-field">
+          <div class="md-tabs" role="tablist">
+            <button type="button" class="md-tab is-on" data-tab="write">Yaz</button>
+            <button type="button" class="md-tab" data-tab="preview">Önizleme</button>
+          </div>
+          <div class="md-toolbar" id="toolbar">
+            <button type="button" data-md="bold" title="Kalın"><b>K</b></button>
+            <button type="button" data-md="italic" title="İtalik"><i>İ</i></button>
+            <button type="button" data-md="h2" title="Ara başlık">Başlık</button>
+            <button type="button" data-md="quote" title="Alıntı">“ ”</button>
+            <button type="button" data-md="link" title="Bağlantı">Bağlantı</button>
+            <button type="button" data-md="youtube" title="YouTube videosu">YouTube</button>
+            <button type="button" data-md="hr" title="Bölüm ayracı">✦</button>
+          </div>
+          <label class="sr-only" for="body">Yazı</label>
+          <textarea id="body" name="body" rows="18" placeholder="Yazını buraya yaz. Paragraflar arasında bir satır boşluk bırak."></textarea>
+          <div class="prose md-preview" id="preview" hidden></div>
+        </div>
+      </div>
+
+      <aside class="editor-side">
+        <fieldset>
+          <legend>Film bilgileri</legend>
+          <label>Filmin adı <input name="film" required maxlength="120"></label>
+          <label>Yönetmen <input name="director" maxlength="120"></label>
+          <div class="row2">
+            <label>Yıl <input name="year" inputmode="numeric" maxlength="4" pattern="\d{4}"></label>
+            <label>Ülke <input name="country" maxlength="60"></label>
+          </div>
+          <div class="genre-pick">
+            <span class="label-text">Tür</span>
+            <div class="genre-boxes" id="genres"></div>
+          </div>
+          <label>Etiketler <small>(virgülle ayır)</small>
+            <input name="tags" placeholder="Yeşilçam, Kulüp gösterimi">
+          </label>
+          <label>Puan <small>(10 üzerinden, boş bırakılabilir)</small>
+            <input name="rating" type="number" min="0" max="10" step="0.5">
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Afiş</legend>
+          <div class="poster-drop" id="posterBox">
+            <img id="posterImg" alt="" hidden>
+            <span id="posterHint" class="muted">Afiş yoksa film adıyla otomatik kapak oluşur.</span>
+          </div>
+          <div class="row2">
+            <label class="btn btn-ghost file-btn">Görsel seç
+              <input type="file" id="posterFile" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <button class="btn btn-ghost" type="button" id="posterRemove" hidden>Kaldır</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Yayın</legend>
+          <label>Yayın tarihi <input name="date" type="date" required></label>
+          <label class="check"><input type="checkbox" name="spoiler"> Sürpriz bozan içeriyor</label>
+          <label class="check"><input type="checkbox" name="draft"> Taslak olarak sakla (sitede görünmez)</label>
+          <p class="muted small">Yazar: <strong id="authorName"></strong></p>
+        </fieldset>
+
+        <p class="note" id="editorMsg" hidden></p>
+        <button class="btn btn-block" type="submit">Kaydet ve yayınla</button>
+        <button class="btn btn-danger btn-block" type="button" id="delete" hidden>Yazıyı sil</button>
+      </aside>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/js/panel.js"></script>{% endblock %}

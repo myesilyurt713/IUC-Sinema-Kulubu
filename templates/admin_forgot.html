@@ -1,0 +1,37 @@
+{% extends "_admin.html" %}
+{% block card %}
+<p class="eyebrow">Yönetici</p>
+<h1>Şifreni mi unuttun?</h1>
+<p class="muted auth-lead">Kayıtlı e-posta adresini yaz, sana şifreni yenilemen için bir bağlantı gönderelim.</p>
+<form id="forgot" class="form" novalidate>
+  <label>E-posta
+    <input type="email" name="email" autocomplete="email" required>
+  </label>
+  <p class="note" id="msg" hidden></p>
+  <button class="btn btn-block" type="submit">Bağlantıyı gönder</button>
+</form>
+<p class="auth-back"><a href="/yonetici/">← Yönetici girişine dön</a></p>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  const form = document.getElementById("forgot");
+  const msg = document.getElementById("msg");
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Auth.ui.note(msg, "Geçerli bir e-posta adresi yaz.", "error");
+    Auth.ui.busy(form, true, "Gönderiliyor…");
+    const ok = () => {
+      Auth.ui.note(msg, "Bu e-posta adresi kayıtlıysa, birkaç dakika içinde şifre yenileme bağlantısı gelecek. Gereksiz (spam) klasörüne de bakmayı unutma.", "ok");
+      Auth.ui.busy(form, false);
+      form.email.value = "";
+    };
+    Auth.recover(email).then(ok).catch(err => {
+      if (err.status === 404 || err.status === 422) return ok();   /* kayıtlı olmayan adresleri ele vermeyelim */
+      Auth.ui.note(msg, err.message, "error"); Auth.ui.busy(form, false);
+    });
+  });
+}
+</script>
+{% endblock %}

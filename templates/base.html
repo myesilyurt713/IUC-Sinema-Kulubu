@@ -18,12 +18,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
+  {% block header %}
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="/" aria-label="{{ site.title }} ana sayfa">
+      <a class="brand" href="/yazilar/" aria-label="{{ site.title }} ana sayfa">
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
           <rect x="3" y="9" width="34" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
           <g fill="currentColor">
@@ -35,7 +37,7 @@
         <span class="brand-text">{{ site.title }}</span>
       </a>
       <nav class="nav" aria-label="Ana menü">
-        <a href="/">Yazılar</a>
+        <a href="/yazilar/">Yazılar</a>
         <a href="/arsiv/">Arşiv</a>
         {% for p in menu_pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
         <a class="nav-search" href="/arsiv/#ara" aria-label="Yazılarda ara">
@@ -44,11 +46,13 @@
       </nav>
     </div>
   </header>
+  {% endblock %}
 
   <main id="icerik">
     {% block content %}{% endblock %}
   </main>
 
+  {% block footer %}
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div>
@@ -63,6 +67,7 @@
     </div>
     <div class="wrap footer-bottom muted">© {{ site.year }} {{ site.title }}</div>
   </footer>
+  {% endblock %}
   {% block scripts %}{% endblock %}
 </body>
 </html>
