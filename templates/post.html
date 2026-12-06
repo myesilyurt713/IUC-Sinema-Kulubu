@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import poster, stars, card %}
+{% block description %}{{ post.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if post.poster %}<meta property="og:image" content="{{ site.url }}{{ post.poster }}">{% endif %}{% endblock %}
+{% block content %}
+<article class="post">
+  <header class="post-head">
+    <div class="wrap post-head-inner">
+      {{ poster(post, "poster-lg") }}
+      <div class="post-info">
+        {% if post.film %}
+        <p class="post-film">{{ post.film }}{% if post.year %} <span>({{ post.year }})</span>{% endif %}</p>
+        {% endif %}
+        <h1 class="post-title">{{ post.title }}</h1>
+        <dl class="facts">
+          {% if post.director %}<div><dt>Yönetmen</dt><dd><a href="/yonetmen/{{ post.director_slug }}/">{{ post.director }}</a></dd></div>{% endif %}
+          {% if post.country %}<div><dt>Ülke</dt><dd>{{ post.country }}</dd></div>{% endif %}
+          {% if post.genres %}<div><dt>Tür</dt><dd>{% for g in post.genre_links %}<a href="{{ g.url }}">{{ g.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+          {% if post.rating is not none %}<div><dt>Puanımız</dt><dd class="rating">{{ stars(post.rating) }} <span><strong>{{ post.rating_text }}</strong>/10</span></dd></div>{% endif %}
+        </dl>
+        <p class="meta">
+          <a href="/yazar/{{ post.author_slug }}/">{{ post.author }}</a> ·
+          <time datetime="{{ post.date.isoformat() }}">{{ post.date_tr }}</time> ·
+          {{ post.minutes }} dk okuma
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap-narrow post-body">
+    {% if post.spoiler %}
+    <aside class="spoiler" role="note"><strong>Sürpriz bozan uyarısı:</strong> Bu yazı filmin sonuna dair ayrıntılar içeriyor.</aside>
+    {% endif %}
+    <div class="prose">{{ post.html|safe }}</div>
+
+    {% if post.tag_links %}
+    <ul class="chips chips-small" aria-label="Etiketler">
+      {% for t in post.tag_links %}<li><a class="chip" href="{{ t.url }}">#{{ t.name }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <nav class="post-nav" aria-label="Diğer yazılar">
+      {% if post.older %}<a class="prev" href="{{ post.older.url }}"><small>← Önceki yazı</small>{{ post.older.title }}</a>{% else %}<span></span>{% endif %}
+      {% if post.newer %}<a class="next" href="{{ post.newer.url }}"><small>Sonraki yazı →</small>{{ post.newer.title }}</a>{% endif %}
+    </nav>
+  </div>
+</article>
+{% endblock %}

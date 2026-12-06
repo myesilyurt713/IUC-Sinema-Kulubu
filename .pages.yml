@@ -1,0 +1,109 @@
+# Pages CMS yazar paneli ayarları (https://app.pagescms.org)
+media:
+  input: static/uploads
+  output: /uploads
+
+content:
+  - name: posts
+    label: Film yazıları
+    type: collection
+    path: content/posts
+    filename: '{year}-{month}-{day}-{fields.film}.md'
+    view:
+      fields: [title, film, author, date]
+    fields:
+      - name: title
+        label: Yazının başlığı
+        type: string
+        required: true
+      - name: film
+        label: Filmin adı
+        type: string
+        required: true
+      - name: director
+        label: Yönetmen
+        type: string
+      - name: year
+        label: Filmin yılı
+        type: number
+      - name: country
+        label: Ülke
+        type: string
+      - name: genres
+        label: Tür
+        type: select
+        options:
+          multiple: true
+          values: [Dram, Komedi, Korku, Gerilim, Bilim Kurgu, Fantastik, Romantik, Suç, Gizem, Aksiyon, Macera, Savaş, Western, Müzikal, Animasyon, Belgesel, Tarih, Biyografi, Kısa Film]
+      - name: tags
+        label: Etiketler (ör. Yeşilçam, Kulüp gösterimi)
+        type: string
+        list: true
+      - name: rating
+        label: Puan (10 üzerinden, boş bırakılabilir)
+        type: number
+        options:
+          min: 0
+          max: 10
+      - name: poster
+        label: Afiş / görsel (boş bırakılırsa otomatik kapak oluşur)
+        type: image
+      - name: author
+        label: Yazar
+        type: string
+        required: true
+      - name: date
+        label: Yayın tarihi
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: summary
+        label: Kısa özet (ana sayfada görünür)
+        type: text
+      - name: spoiler
+        label: Sürpriz bozan içeriyor
+        type: boolean
+      - name: draft
+        label: Taslak (işaretliyse sitede görünmez)
+        type: boolean
+      - name: body
+        label: Yazı
+        type: rich-text
+
+  - name: pages
+    label: Sayfalar
+    type: collection
+    path: content/pages
+    filename: '{fields.title}.md'
+    fields:
+      - name: title
+        label: Sayfa başlığı
+        type: string
+        required: true
+      - name: body
+        label: İçerik
+        type: rich-text
+
+  - name: site
+    label: Site ayarları
+    type: file
+    path: data/site.yml
+    fields:
+      - name: title
+        label: Site adı
+        type: string
+      - name: tagline
+        label: Kısa slogan
+        type: string
+      - name: description
+        label: Açıklama (arama motorları ve alt bilgi)
+        type: text
+      - name: intro
+        label: Ana sayfa giriş metni
+        type: text
+      - name: url
+        label: Site adresi (boş bırakılabilir)
+        type: string
+      - name: instagram
+        label: Instagram adresi
+        type: string

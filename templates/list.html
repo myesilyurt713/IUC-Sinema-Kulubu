@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card %}
+{% block description %}{{ kind_label }}: {{ group.name }} – {{ site.title }} yazıları{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">{{ kind_label }}</p>
+    <h1>{{ group.name }}</h1>
+    <p class="muted">{{ group.posts|length }} yazı</p>
+  </div>
+</section>
+<section class="wrap section">
+  <div class="grid">
+    {% for p in group.posts %}{{ card(p) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

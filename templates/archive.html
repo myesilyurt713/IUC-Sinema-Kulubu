@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block description %}{{ site.title }} – tüm film yazıları{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Arşiv</p>
+    <h1>Tüm yazılar</h1>
+    <div class="search" id="ara">
+      <label for="q" class="sr-only">Yazılarda ara</label>
+      <input id="q" type="search" placeholder="Film, yönetmen, yazar ya da tür ara…" autocomplete="off">
+    </div>
+    <ul class="results" id="results" aria-live="polite"></ul>
+  </div>
+</section>
+
+<section class="wrap section archive">
+  <div class="archive-list">
+    {% for year, items in years %}
+    <h2 class="archive-year">{{ year }}</h2>
+    <ul class="archive-items">
+      {% for p in items %}
+      <li>
+        <time datetime="{{ p.date.isoformat() }}">{{ p.date.day }} {{ p.date_tr.split(' ')[1] }}</time>
+        <a href="{{ p.url }}">{{ p.title }}</a>
+        <span class="muted">{% if p.film %}{{ p.film }}{% if p.year %} ({{ p.year }}){% endif %} · {% endif %}{{ p.author }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">Henüz yazı yok.</p>
+    {% endfor %}
+  </div>
+  <aside class="archive-side">
+    {% if genres %}<h2>Türler</h2>
+    <ul class="chips chips-small">{% for g in genres %}<li><a class="chip" href="{{ g.url }}">{{ g.name }} <span>{{ g.posts|length }}</span></a></li>{% endfor %}</ul>{% endif %}
+    {% if directors %}<h2>Yönetmenler</h2>
+    <ul class="chips chips-small">{% for d in directors %}<li><a class="chip" href="{{ d.url }}">{{ d.name }}</a></li>{% endfor %}</ul>{% endif %}
+    {% if tags %}<h2>Etiketler</h2>
+    <ul class="chips chips-small">{% for t in tags %}<li><a class="chip" href="{{ t.url }}">#{{ t.name }}</a></li>{% endfor %}</ul>{% endif %}
+  </aside>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/js/search.js" defer></script>{% endblock %}

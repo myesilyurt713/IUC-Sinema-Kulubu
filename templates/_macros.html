@@ -1,0 +1,42 @@
+{% macro poster(p, cls="") %}
+<div class="poster {{ cls }}" style="--h: {{ p.hue }}">
+  {% if p.poster %}
+  <img src="{{ p.poster }}" alt="{{ p.film or p.title }} afişi" loading="lazy">
+  {% else %}
+  <div class="poster-fallback" aria-hidden="true">
+    <span class="pf-film">{{ p.film or p.title }}</span>
+    {% if p.year %}<span class="pf-year">{{ p.year }}</span>{% endif %}
+    {% if p.director %}<span class="pf-dir">{{ p.director }}</span>{% endif %}
+  </div>
+  {% endif %}
+  {% if p.rating is not none %}<span class="badge-rating" title="Puan: {{ p.rating_text }}/10">{{ p.rating_text }}<small>/10</small></span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro meta(p) %}
+<p class="meta">
+  <a href="/yazar/{{ p.author_slug }}/">{{ p.author }}</a>
+  <span aria-hidden="true">·</span> <time datetime="{{ p.date.isoformat() }}">{{ p.date_tr }}</time>
+  <span aria-hidden="true">·</span> {{ p.minutes }} dk okuma
+</p>
+{% endmacro %}
+
+{% macro card(p) %}
+<article class="card">
+  <a class="card-link" href="{{ p.url }}">
+    {{ poster(p) }}
+    <div class="card-body">
+      {% if p.film %}<p class="card-film">{{ p.film }}{% if p.year %} <span>({{ p.year }})</span>{% endif %}</p>{% endif %}
+      <h3 class="card-title">{{ p.title }}</h3>
+      <p class="card-summary">{{ p.summary }}</p>
+    </div>
+  </a>
+  <div class="card-foot">{{ meta(p) }}</div>
+</article>
+{% endmacro %}
+
+{% macro stars(rating) %}
+<span class="stars" role="img" aria-label="10 üzerinden {{ '%g' % rating }}">
+  <span class="stars-fill" style="width: {{ rating * 10 }}%">★★★★★</span>★★★★★
+</span>
+{% endmacro %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card, poster, meta %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">{{ site.tagline }}</p>
+    <h1 class="hero-title">{{ site.title }}</h1>
+    <p class="hero-lead">{{ site.intro }}</p>
+    {% if genres %}
+    <ul class="chips" aria-label="Türler">
+      {% for g in genres[:10] %}<li><a class="chip" href="{{ g.url }}">{{ g.name }} <span>{{ g.posts|length }}</span></a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+
+{% if posts %}
+{% set lead = posts[0] %}
+<section class="wrap">
+  <article class="feature">
+    <a class="feature-poster" href="{{ lead.url }}" tabindex="-1" aria-hidden="true">{{ poster(lead, "poster-lg") }}</a>
+    <div class="feature-body">
+      <p class="eyebrow">Son yazı</p>
+      {% if lead.film %}<p class="feature-film">{{ lead.film }}{% if lead.year %} ({{ lead.year }}){% endif %}{% if lead.director %} · {{ lead.director }}{% endif %}</p>{% endif %}
+      <h2 class="feature-title"><a href="{{ lead.url }}">{{ lead.title }}</a></h2>
+      <p class="feature-summary">{{ lead.summary }}</p>
+      {{ meta(lead) }}
+      <a class="btn" href="{{ lead.url }}">Yazıyı oku</a>
+    </div>
+  </article>
+</section>
+
+{% if posts|length > 1 %}
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Son yazılar</h2>
+    <a class="more" href="/arsiv/">Tüm arşiv →</a>
+  </div>
+  <div class="grid">
+    {% for p in posts[1:13] %}{{ card(p) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% else %}
+<section class="wrap section"><p class="empty">Henüz yazı yok. İlk film yazısı çok yakında!</p></section>
+{% endif %}
+
+{% if authors %}
+<section class="wrap section">
+  <div class="section-head"><h2>Yazarlarımız</h2></div>
+  <ul class="authors">
+    {% for a in authors %}
+    <li><a href="{{ a.url }}"><span class="avatar" aria-hidden="true">{{ a.name[:1] }}</span><span><strong>{{ a.name }}</strong><small>{{ a.posts|length }} yazı</small></span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
