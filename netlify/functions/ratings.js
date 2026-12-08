@@ -54,7 +54,7 @@ exports.handler = async (event, context) => {
       if (!body) return json(400, { error: "Geçersiz istek." });
       const { post } = body;
       const stars = Number(body.stars);
-      if (!validSlug(post) || !(await postExists(post))) return json(400, { error: "Yazı bulunamadı." });
+      if (!validSlug(post) || !(await postExists(post, event))) return json(400, { error: "Yazı bulunamadı." });
       if (!Number.isInteger(stars) || stars < 1 || stars > 5) return json(400, { error: "1 ile 5 yıldız arasında seç." });
       const voterKey = keyFor(post);
 

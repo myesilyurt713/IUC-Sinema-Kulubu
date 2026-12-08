@@ -40,3 +40,25 @@
   <span class="stars-fill" style="width: {{ rating * 10 }}%">★★★★★</span>★★★★★
 </span>
 {% endmacro %}
+
+{% macro event_poster(e) %}
+<a class="eposter" href="{{ e.url }}" style="--h: {{ e.hue }}">
+  <div class="eposter-art">
+    {% if e.poster %}
+    <img src="{{ e.poster }}" alt="{{ e.title }} afişi" loading="lazy">
+    {% else %}
+    {% if e.cover %}<img class="eposter-photo" src="{{ e.cover }}" alt="" loading="lazy">{% endif %}
+    <div class="eposter-auto" aria-hidden="true">
+      <span class="eposter-club"><img src="/img/kulup-isaret.png" width="240" height="118" alt="">Sinema Kulübü sunar</span>
+      <span class="eposter-title">{{ e.title }}</span>
+      <span class="eposter-date"><b>{{ e.day }}</b> {{ e.month_tr }} {{ e.date.year }}</span>
+    </div>
+    {% endif %}
+    {% if e.type %}<span class="eposter-type">{{ e.type }}</span>{% endif %}
+  </div>
+  <div class="eposter-body">
+    <h3>{{ e.title }}</h3>
+    <p class="muted"><time datetime="{{ e.date.isoformat() }}">{{ e.date_tr }}</time>{% if e.type %} · {{ e.type }}{% endif %}</p>
+  </div>
+</a>
+{% endmacro %}

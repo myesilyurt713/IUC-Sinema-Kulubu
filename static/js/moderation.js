@@ -48,13 +48,21 @@
     return d;
   }
 
+  // etkinlik düşünceleri "etkinlik--<ad>" anahtarıyla saklanır
+  const linkOf = (post) => {
+    const p = String(post);
+    return p.startsWith("etkinlik--")
+      ? `/etkinlik/${esc(p.slice(10))}/#dusunceler`
+      : `/yazi/${esc(p)}/#yorumlar`;
+  };
+
   function row(c, buttons) {
     const title = titles[c.post] || c.post;
     return `
       <li data-id="${esc(c.id)}" data-post="${esc(c.post)}">
         <div class="mod-head">
           <strong>${esc(c.name)}</strong>${c.email ? ` <span class="muted">${esc(c.email)}</span>` : ""}
-          <span class="muted">${when(c.created)} · <a href="/yazi/${esc(c.post)}/#yorumlar" target="_blank" rel="noopener">${esc(title)}</a></span>
+          <span class="muted">${when(c.created)} · <a href="${linkOf(c.post)}" target="_blank" rel="noopener">${esc(title)}</a></span>
         </div>
         <p class="mod-text">${esc(c.text).replace(/\n/g, "<br>")}</p>
         <div class="mod-actions">${buttons}</div>
@@ -129,6 +137,10 @@
     try {
       const list = await (await fetch("/search.json")).json();
       list.forEach((p) => { titles[String(p.u).replace(/^\/yazi\/|\/$/g, "")] = p.f ? `${p.t} (${p.f})` : p.t; });
+    } catch (e) { /* başlıklar olmadan da çalışır */ }
+    try {
+      const events = await (await fetch("/etkinlikler.json")).json();
+      events.forEach((e) => { titles[`etkinlik--${e.s}`] = `Etkinlik: ${e.t}`; });
     } catch (e) { /* başlıklar olmadan da çalışır */ }
     loadPending();
   });

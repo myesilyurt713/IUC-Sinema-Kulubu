@@ -98,7 +98,7 @@ exports.handler = async (event, context) => {
       const post = body.post;
       const name = displayName(user);
       const text = clean(body.text, MAX_TEXT);
-      if (!validSlug(post) || !(await postExists(post))) return json(400, { error: "Yazı bulunamadı." });
+      if (!validSlug(post) || !(await postExists(post, event))) return json(400, { error: "Yazı bulunamadı." });
       if (text.length < 3) return json(400, { error: "Yorum çok kısa." });
 
       const ipKey = `rate/${hash("comment", user.sub || user.email)}`;

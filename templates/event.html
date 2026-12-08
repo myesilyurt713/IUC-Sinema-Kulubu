@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block description %}{{ event.summary or (event.title ~ " · " ~ event.date_tr) }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% set img = event.cover or event.poster %}{% if img %}<meta property="og:image" content="{{ site.url }}{{ img }}">{% endif %}{% endblock %}
+{% block content %}
+<article class="event">
+  <div class="event-hero{% if not event.cover %} event-hero-empty{% endif %}" style="--h: {{ event.hue }}">
+    {% if event.cover %}<img src="{{ event.cover }}" alt="{{ event.title }} etkinliğinden bir fotoğraf">{% endif %}
+  </div>
+
+  <header class="wrap-narrow event-head">
+    <p class="event-date"><time datetime="{{ event.date.isoformat() }}">{{ event.date_tr }}</time></p>
+    <h1 class="event-title">{{ event.title }}</h1>
+    {% if event.type %}<p class="event-type">{{ event.type }}</p>{% endif %}
+    {% if event.clubs %}
+    <div class="event-clubs">
+      <span class="event-clubs-label">Ortak etkinlik</span>
+      <ul class="chips chips-small">
+        {% for c in event.clubs %}<li><span class="chip">{{ c }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </header>
+
+  <div class="wrap-narrow">
+    {% if event.html %}<div class="prose event-text">{{ event.html|safe }}</div>{% endif %}
+
+    {% if event.photos|length > 1 %}
+    <section class="event-photos" aria-labelledby="photosTitle">
+      <h2 id="photosTitle">Fotoğraflar</h2>
+      <ul>
+        {% for src in event.photos %}
+        <li><a href="{{ src }}" target="_blank" rel="noopener"><img src="{{ src }}" alt="{{ event.title }}, fotoğraf {{ loop.index }}" loading="lazy"></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="thoughts" id="dusunceler" data-post="{{ event.thread }}" aria-labelledby="thoughtsTitle">
+      <h2 id="thoughtsTitle">Üyelerin düşünceleri</h2>
+      <p class="muted" id="thoughtState">Yükleniyor…</p>
+      <div class="thought-slider" id="thoughtSlider" hidden>
+        <button class="thought-arrow" type="button" id="thoughtPrev" aria-label="Önceki düşünce">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="thought-view" aria-live="polite">
+          <div class="thought-track" id="thoughtTrack"></div>
+        </div>
+        <button class="thought-arrow" type="button" id="thoughtNext" aria-label="Sonraki düşünce">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="thought-count muted" id="thoughtCount"></p>
+      </div>
+
+      <div class="comment-form member-only" id="commentLogin" hidden>
+        <h3>Sen de düşünceni paylaş</h3>
+        <p>Bu etkinlik hakkında yazmak üyelere özel.</p>
+        <p class="member-links"><a class="btn btn-sm" data-geri href="/uye/kayit/">E-postayla üye ol</a> <a class="btn btn-ghost btn-sm" data-geri href="/uye/">Giriş yap</a></p>
+      </div>
+      <form class="comment-form form" id="commentForm" hidden novalidate>
+        <h3>Sen de düşünceni paylaş</h3>
+        <p class="muted small">Yazın <strong id="commentAs"></strong> adıyla görünecek.</p>
+        <label>Düşüncen
+          <textarea name="text" rows="5" required maxlength="2000" placeholder="Etkinlik nasıl geçti, aklında ne kaldı?"></textarea>
+        </label>
+        <p class="muted small">Yazın, yönetici onayından sonra yayınlanır.</p>
+        <p class="note" id="commentMsg" hidden></p>
+        <button class="btn" type="submit">Gönder</button>
+      </form>
+    </section>
+
+    <nav class="post-nav" aria-label="Diğer etkinlikler">
+      {% if event.older %}<a class="prev" href="{{ event.older.url }}"><small>← Önceki etkinlik</small>{{ event.older.title }}</a>{% else %}<span></span>{% endif %}
+      {% if event.newer %}<a class="next" href="{{ event.newer.url }}"><small>Sonraki etkinlik →</small>{{ event.newer.title }}</a>{% endif %}
+    </nav>
+    <p class="event-back"><a href="/etkinlikler/">← Etkinlik albümüne dön</a></p>
+
+    <section class="event-admin" id="eventAdmin" data-file="{{ event.file }}" aria-labelledby="eaTitle" hidden>
+      <div class="section-head">
+        <h2 id="eaTitle">Fotoğraf yükle</h2>
+        <a class="btn btn-ghost btn-sm" href="/yonetici/panel/#etkinlik={{ event.file }}">Etkinliği düzenle</a>
+      </div>
+      <p class="muted small">Bu bölümü yalnızca yöneticiler görür. Seçtiğin fotoğraflar bu etkinliğe ve etkinlik albümüne eklenir.</p>
+      <label class="photo-drop" id="eaDrop">
+        <input type="file" id="eaFiles" accept="image/jpeg,image/png,image/webp" multiple>
+        <span><strong>Fotoğraf seç</strong> ya da buraya sürükle<br><small class="muted">Birden fazla fotoğraf seçebilirsin.</small></span>
+      </label>
+      <ul class="photo-grid" id="eaPreview"></ul>
+      <p class="note" id="eaMsg" hidden></p>
+      <button class="btn" type="button" id="eaUpload" hidden>Fotoğrafları yükle</button>
+    </section>
+  </div>
+</article>
+{% endblock %}
+{% block scripts %}<script src="/js/etkinlik-ortak.js" defer></script><script src="/js/event.js" defer></script>{% endblock %}
