@@ -42,6 +42,18 @@ deposuna yazılır; Netlify siteyi 1–2 dakika içinde yeniden yayınlar.
 Yönetici kodunu değiştirmek için Netlify'da `ADMIN_INVITE_CODE` değerini güncelleyip siteyi yeniden yayınlamak yeterli.
 Eski kodla artık kayıt yapılamaz; mevcut yöneticiler etkilenmez.
 
+### Okur yorumları ve üye puanları
+
+- **Yorumlar:** Her yazının altında bir yorum formu var. Gönderilen yorumlar hemen yayınlanmaz;
+  yönetici panelinin en üstündeki **Onay bekleyen yorumlar** bölümüne düşer. **Onayla ve yayınla**
+  denilen yorum yazının altında görünür, **Reddet** denilen silinir. Yayındaki bir yorum da
+  **Yayındaki yorumlar** düğmesinden kaldırılabilir.
+- **Üye puanları:** Okurlar her filme 1–5 yıldız verebilir. Yazı sayfasında "Puanımız"ın yanında
+  **Üyelerin puanı** 10 üzerinden ortalama ve kaç kişinin oy verdiğiyle görünür. Aynı tarayıcıdan
+  verilen oy tekrar tıklanınca güncellenir, ikinci oy sayılmaz.
+- Yorumlar ve puanlar Netlify Blobs'ta saklanır (`netlify/functions/comments.js`, `ratings.js`).
+  Ek bir ayar ya da ortam değişkeni gerekmez; Netlify `package.json`'daki paketi kendisi kurar.
+
 ### Alternatif: Pages CMS
 
 GitHub hesabı olanlar https://app.pagescms.org üzerinden de yazı ekleyebilir (`.pages.yml`).

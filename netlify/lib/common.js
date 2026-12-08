@@ -1,0 +1,54 @@
+// Yorum ve puan fonksiyonlarının ortak yardımcıları.
+// Veriler Netlify Blobs'ta saklanır: ek bir hesap ya da ayar gerekmez.
+const crypto = require("crypto");
+
+const json = (statusCode, data) => ({
+  statusCode,
+  headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  body: JSON.stringify(data),
+});
+
+// testlerde sahte depo kullanabilmek için
+let storeFactory = null;
+function setStoreFactory(fn) { storeFactory = fn; }
+
+function store(event, name) {
+  if (storeFactory) return storeFactory(name);
+  const { connectLambda, getStore } = require("@netlify/blobs");
+  connectLambda(event);
+  return getStore({ name, consistency: "strong" });
+}
+
+const hash = (...parts) =>
+  crypto.createHash("sha256").update(parts.join("|")).digest("hex").slice(0, 32);
+
+function clientIp(event) {
+  const h = event.headers || {};
+  return String(h["x-nf-client-connection-ip"] || h["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+}
+
+const validSlug = (s) => typeof s === "string" && /^[a-z0-9][a-z0-9-]{0,120}$/.test(s);
+
+// Sitede gerçekten var olan yazıları /search.json'dan öğren (5 dk önbellek).
+let known = { at: 0, slugs: null };
+async function postExists(slug) {
+  const base = (process.env.URL || "").replace(/\/$/, "");
+  if (!base) return true;
+  if (!known.slugs || Date.now() - known.at > 5 * 60 * 1000) {
+    try {
+      const r = await fetch(`${base}/search.json`);
+      if (!r.ok) return true;
+      const list = await r.json();
+      known = { at: Date.now(), slugs: new Set(list.map((p) => String(p.u || "").replace(/^\/yazi\/|\/$/g, ""))) };
+    } catch (e) {
+      return true;
+    }
+  }
+  return known.slugs.has(slug);
+}
+
+function parseBody(event) {
+  try { return JSON.parse(event.body || "{}") || {}; } catch (e) { return null; }
+}
+
+module.exports = { json, store, setStoreFactory, hash, clientIp, validSlug, postExists, parseBody };

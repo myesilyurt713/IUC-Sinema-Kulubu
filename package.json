@@ -1,0 +1,8 @@
+{
+  "name": "iuc-sinema-kulubu",
+  "private": true,
+  "description": "Netlify fonksiyonlarının kullandığı paketler (yorumlar ve üye puanları için Netlify Blobs).",
+  "dependencies": {
+    "@netlify/blobs": "^10.7.13"
+  }
+}
