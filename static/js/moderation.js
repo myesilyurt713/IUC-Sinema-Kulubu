@@ -11,6 +11,30 @@
   };
   let titles = {};
 
+  // Netlify'ın veri deposu yeni değişiklikleri listeye en fazla 1 dakika gecikmeyle yansıtır.
+  // Bu sürede işlenen yorumlar listede yeniden görünmesin diye burada hatırlanır.
+  const HANDLED_KEY = "iuc-handled-comments";
+  const HANDLED_TTL = 5 * 60 * 1000;
+  function handled() {
+    let m = {};
+    try { m = JSON.parse(sessionStorage.getItem(HANDLED_KEY) || "{}"); } catch (e) {}
+    const now = Date.now();
+    for (const k of Object.keys(m)) if (now - m[k].at > HANDLED_TTL) delete m[k];
+    return m;
+  }
+  function markHandled(id, action) {
+    const m = handled();
+    m[id] = { at: Date.now(), action };
+    try { sessionStorage.setItem(HANDLED_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function updateCount() {
+    const n = $("pendingList").children.length;
+    $("pendingCount").textContent = n;
+    $("pendingCount").hidden = !n;
+    $("modState").textContent = "Onay bekleyen yorum yok.";
+    $("modState").hidden = n > 0;
+  }
+
   async function api(method, query, body) {
     const t = await Auth.token();
     if (!t) throw new Error("Oturum kapandı.");
@@ -41,14 +65,12 @@
     $("modState").hidden = false;
     $("modState").textContent = "Yorumlar yükleniyor…";
     try {
-      const { comments } = await api("GET", "?admin=pending");
-      $("pendingCount").textContent = comments.length;
-      $("pendingCount").hidden = !comments.length;
-      $("modState").textContent = "Onay bekleyen yorum yok.";
-      $("modState").hidden = comments.length > 0;
+      const done = handled();
+      const comments = (await api("GET", "?admin=pending")).comments.filter((c) => !done[c.id]);
       $("pendingList").innerHTML = comments.map((c) => row(c,
         `<button class="btn btn-sm" type="button" data-act="approve">Onayla ve yayınla</button>
          <button class="btn btn-danger btn-sm" type="button" data-act="reject">Reddet</button>`)).join("");
+      updateCount();
     } catch (err) {
       $("modState").textContent = err.message;
     }
@@ -58,7 +80,8 @@
     $("approvedState").hidden = false;
     $("approvedState").textContent = "Yükleniyor…";
     try {
-      const { comments } = await api("GET", "?admin=approved");
+      const done = handled();
+      const comments = (await api("GET", "?admin=approved")).comments.filter((c) => !done[c.id] || done[c.id].action === "approve");
       $("approvedState").textContent = "Yayında yorum yok.";
       $("approvedState").hidden = comments.length > 0;
       $("approvedList").innerHTML = comments.map((c) => row(c,
@@ -77,13 +100,20 @@
     li.querySelectorAll("button").forEach((x) => { x.disabled = true; });
     try {
       await api("POST", "", { action, id: li.dataset.id, post: li.dataset.post });
+      markHandled(li.dataset.id, action);
       li.remove();
-      loadPending();
-      if (!$("approvedBox").hidden) loadApproved();
+      updateCount();
+      flashOk(action === "approve" ? "Yorum onaylandı ve yazının altında yayınlandı." :
+        action === "reject" ? "Yorum reddedildi ve silindi." : "Yorum yayından kaldırıldı.");
     } catch (err) {
       li.querySelectorAll("button").forEach((x) => { x.disabled = false; });
       Auth.ui.note($("flash"), err.message, "error");
     }
+  }
+  function flashOk(text) {
+    Auth.ui.note($("flash"), text, "ok");
+    clearTimeout(flashOk.t);
+    flashOk.t = setTimeout(() => { $("flash").hidden = true; }, 4000);
   }
   $("pendingList").addEventListener("click", act);
   $("approvedList").addEventListener("click", act);

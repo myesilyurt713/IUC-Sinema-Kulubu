@@ -57,7 +57,13 @@ exports.handler = async (event, context) => {
       if (body.action === "approve") {
         if (!validId(body.id)) return json(400, { error: "Geçersiz yorum." });
         const c = await s.get(`pending/${body.id}`, { type: "json" });
-        if (!c) return json(404, { error: "Yorum bulunamadı. Başka bir yönetici işlemiş olabilir." });
+        if (!c) {
+          // zaten onaylanmışsa hata verme (aynı yorum iki kez onaylanabilir)
+          if (validSlug(body.post) && (await s.get(`approved/${body.post}/${body.id}`, { type: "json" }))) {
+            return json(200, { ok: true });
+          }
+          return json(404, { error: "Yorum bulunamadı. Başka bir yönetici işlemiş olabilir." });
+        }
         await s.setJSON(`approved/${c.post}/${c.id}`, { ...c, approvedBy: who, approvedAt: Date.now() });
         await s.delete(`pending/${c.id}`);
         return json(200, { ok: true });

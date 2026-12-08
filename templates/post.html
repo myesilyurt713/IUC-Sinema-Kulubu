@@ -17,7 +17,7 @@
           {% if post.director %}<div><dt>Yönetmen</dt><dd><a href="/yonetmen/{{ post.director_slug }}/">{{ post.director }}</a></dd></div>{% endif %}
           {% if post.country %}<div><dt>Ülke</dt><dd>{{ post.country }}</dd></div>{% endif %}
           {% if post.genres %}<div><dt>Tür</dt><dd>{% for g in post.genre_links %}<a href="{{ g.url }}">{{ g.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
-          {% if post.rating is not none %}<div><dt>Puanımız</dt><dd class="rating">{{ stars(post.rating) }} <span><strong>{{ post.rating_text }}</strong>/10</span></dd></div>{% endif %}
+          {% if post.rating is not none %}<div><dt>Puanımız</dt><dd class="rating">{{ stars(post.rating) }}</dd></div>{% endif %}
           <div class="member-score"><dt>Üyelerin puanı</dt><dd class="rating">
             <span class="stars" role="img" aria-label="Henüz oy yok" id="mrStars"><span class="stars-fill" style="width: 0%">★★★★★</span>★★★★★</span>
             <span class="muted vote-count" id="mrCount" title="Oy veren üye sayısı">Henüz oy yok</span>
