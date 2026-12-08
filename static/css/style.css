@@ -593,29 +593,58 @@ input[type=date] { color-scheme: dark; }
 .site-header { view-transition-name: ust-menu; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 
-/* menü sırasına göre kayma: ileri → ekran sola kayar, yeni sayfa sağdan gelir; geri → tersi */
-@keyframes vt-cik-sola { to { transform: translateX(-100%); } }
-@keyframes vt-gir-sagdan { from { transform: translateX(100%); } }
-@keyframes vt-cik-saga { to { transform: translateX(100%); } }
-@keyframes vt-gir-soldan { from { transform: translateX(-100%); } }
-html:active-view-transition-type(ileri)::view-transition-old(root) { animation: vt-cik-sola .5s cubic-bezier(.65, 0, .3, 1) both; }
-html:active-view-transition-type(ileri)::view-transition-new(root) { animation: vt-gir-sagdan .5s cubic-bezier(.65, 0, .3, 1) both; }
-html:active-view-transition-type(geri)::view-transition-old(root) { animation: vt-cik-saga .5s cubic-bezier(.65, 0, .3, 1) both; }
-html:active-view-transition-type(geri)::view-transition-new(root) { animation: vt-gir-soldan .5s cubic-bezier(.65, 0, .3, 1) both; }
-html:active-view-transition-type(ileri)::view-transition-group(root),
-html:active-view-transition-type(geri)::view-transition-group(root) { background: var(--bg); overflow: hidden; }
+/* menü sırasına göre kayma: eski sayfa, aradaki sayfalar ve yeni sayfa tek bir şerit gibi durmadan kayar.
+   --vt-yon: 1 ileri (ekran sola kayar), -1 geri; --vt-adim: kaç menü öğesi atlandığı */
+@keyframes vt-serit-eski { to { transform: translateX(calc(var(--vt-yon) * var(--vt-adim) * -100%)); } }
+@keyframes vt-serit-yeni { from { transform: translateX(calc(var(--vt-yon) * var(--vt-adim) * 100%)); } }
+@keyframes vt-serit-ara {
+  from { transform: translateX(calc(var(--vt-yon) * var(--k) * 100%)); }
+  to { transform: translateX(calc(var(--vt-yon) * (var(--k) - var(--vt-adim)) * 100%)); }
+}
+html:active-view-transition-type(ileri, geri)::view-transition-old(root) { animation: vt-serit-eski var(--vt-sure, .5s) cubic-bezier(.55, 0, .35, 1) both; }
+html:active-view-transition-type(ileri, geri)::view-transition-new(root) { animation: vt-serit-yeni var(--vt-sure, .5s) cubic-bezier(.55, 0, .35, 1) both; }
+html:active-view-transition-type(ileri, geri)::view-transition-group(root) { background: var(--bg); overflow: hidden; }
+::view-transition-group(*) { animation-duration: var(--vt-sure, .25s); }
+::view-transition-new(vt-ara-1) { --k: 1; }
+::view-transition-new(vt-ara-2) { --k: 2; }
+::view-transition-new(vt-ara-3) { --k: 3; }
+::view-transition-new(vt-ara-4) { --k: 4; }
+::view-transition-new(vt-ara-5) { --k: 5; }
+::view-transition-new(vt-ara-6) { --k: 6; }
+::view-transition-new(vt-ara-1), ::view-transition-new(vt-ara-2), ::view-transition-new(vt-ara-3),
+::view-transition-new(vt-ara-4), ::view-transition-new(vt-ara-5), ::view-transition-new(vt-ara-6) {
+  animation: vt-serit-ara var(--vt-sure, .5s) cubic-bezier(.55, 0, .35, 1) both; }
+::view-transition-group(ust-menu) { z-index: 5; animation: none; }
+::view-transition-group(menu-isaret) { z-index: 6; animation-timing-function: cubic-bezier(.55, 0, .35, 1); }
+.vt-ara { position: fixed; inset: 0; z-index: 4; padding-top: 136px; pointer-events: none; background:
+    radial-gradient(900px 380px at 12% -10%, rgba(200,65,46,.28), transparent 65%),
+    radial-gradient(700px 320px at 95% 0%, rgba(233,166,64,.16), transparent 60%), var(--bg); }
+.vt-ara h2 { font: 900 clamp(40px, 7vw, 84px)/1 var(--serif-display); letter-spacing: -.02em; margin: 0 0 30px; }
+.vt-ara-satir { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px; max-width: 900px; }
+.vt-ara-satir i { aspect-ratio: 2 / 3; border-radius: 10px; background: linear-gradient(160deg, var(--bg-3), var(--bg-2)); border: 1px solid var(--line); }
 
-/* afiş büyüyüp ekranı kaplar, sonra yazı sayfası belirir */
+/* seçili menü: arka plandan biraz açık, yazının etrafında yuvarlak vurgu */
+.nav { position: relative; }
+.nav > a { position: relative; z-index: 1; }
+.nav > a[aria-current="page"] { color: var(--text); }
+.nav-isaret { position: absolute; z-index: 0; border-radius: 999px; background: rgba(239, 231, 220, .11);
+  box-shadow: inset 0 0 0 1px rgba(239, 231, 220, .08); pointer-events: none; opacity: 0; view-transition-name: menu-isaret; }
+.nav-isaret.is-on { opacity: 1; }
+
+/* afiş büyüyüp ekranı kaplar, 1 saniye kalır, sonra yavaşça solar ve yazı sayfası belirir (toplam 2,6 sn) */
 @keyframes vt-afis-buyu {
-  60% { opacity: 1; }
+  23% { transform: none; width: 100vw; height: 100vh; opacity: 1; }
+  62% { transform: none; width: 100vw; height: 100vh; opacity: 1; }
   to { transform: none; width: 100vw; height: 100vh; opacity: 0; }
 }
-@keyframes vt-sonra-gel { 0%, 45% { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-sonra-gel { 0%, 55% { opacity: 0; } to { opacity: 1; } }
 @keyframes vt-sabit { to { opacity: 1; } }
-::view-transition-group(afis-buyu) { animation: vt-afis-buyu .75s cubic-bezier(.6, 0, .25, 1) both; z-index: 2; }
+::view-transition-group(afis-buyu) { animation: vt-afis-buyu 2.6s cubic-bezier(.45, 0, .3, 1) both; z-index: 7; }
 ::view-transition-old(afis-buyu) { animation: none; width: 100%; height: 100%; object-fit: cover; }
-html:active-view-transition-type(afis)::view-transition-old(root) { animation: vt-sabit .75s both; }
-html:active-view-transition-type(afis)::view-transition-new(root) { animation: vt-sonra-gel .75s ease both; }
+html:active-view-transition-type(afis)::view-transition-old(root) { animation: vt-sabit 2.6s both; }
+html:active-view-transition-type(afis)::view-transition-new(root) { animation: vt-sonra-gel 2.6s ease both; }
+html:active-view-transition-type(afis)::view-transition-group(menu-isaret),
+html:active-view-transition-type(afis)::view-transition-group(ust-menu) { animation-duration: .4s; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
