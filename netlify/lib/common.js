@@ -16,7 +16,9 @@ function store(event, name) {
   if (storeFactory) return storeFactory(name);
   const { connectLambda, getStore } = require("@netlify/blobs");
   connectLambda(event);
-  return getStore({ name, consistency: "strong" });
+  // Not: Lambda uyumlu fonksiyonlarda "strong" okuma desteklenmiyor (her istekte hata verir),
+  // bu yüzden varsayılan okuma kullanılır.
+  return getStore(name);
 }
 
 const hash = (...parts) =>

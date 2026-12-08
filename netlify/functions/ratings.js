@@ -3,17 +3,30 @@
 //   GET  ?post=<yazı>              → { average, count, mine }  (mine yalnızca giriş yapmış üyeye)
 //   POST { post, stars: 1..5 }     → oyu kaydeder; üye girişi gerekir, aynı üye tekrar oy verirse oyu güncellenir
 //
-// Saklama (Netlify Blobs, "ratings" deposu): <yazı> → { votes: { üye özeti: yıldız } }
+// Saklama (Netlify Blobs, "ratings" deposu): her oy ayrı bir anahtar, puan anahtarın içinde:
+//   v/<yazı>/<üye özeti>/<yıldız>
+// Böylece ortalama tek bir listeleme ile hesaplanır ve aynı anda gelen oylar birbirini ezmez.
 const { json, store, hash, validSlug, postExists, parseBody, currentUser } = require("../lib/common");
 
-function summary(data, voterKey) {
-  const values = Object.values((data && data.votes) || {});
+async function votesOf(s, post) {
+  const { blobs } = await s.list({ prefix: `v/${post}/` });
+  const votes = {};
+  for (const { key } of blobs) {
+    const [, , voter, stars] = key.split("/");
+    const n = Number(stars);
+    if (voter && n >= 1 && n <= 5) votes[voter] = n;
+  }
+  return votes;
+}
+
+function summary(votes, voterKey) {
+  const values = Object.values(votes);
   const count = values.length;
   const avg5 = count ? values.reduce((a, b) => a + b, 0) / count : 0;
   return {
     count,
     average: count ? Math.round(avg5 * 2 * 10) / 10 : null, // 10 üzerinden, tek ondalık
-    mine: (voterKey && data && data.votes && data.votes[voterKey]) || null,
+    mine: (voterKey && votes[voterKey]) || null,
   };
 }
 
@@ -32,8 +45,7 @@ exports.handler = async (event, context) => {
   try {
     if (event.httpMethod === "GET") {
       if (!validSlug(q.post)) return json(400, { error: "Geçersiz yazı." });
-      const data = await s.get(q.post, { type: "json" });
-      return json(200, summary(data, keyFor(q.post)));
+      return json(200, summary(await votesOf(s, q.post), keyFor(q.post)));
     }
 
     if (event.httpMethod === "POST") {
@@ -46,17 +58,14 @@ exports.handler = async (event, context) => {
       if (!Number.isInteger(stars) || stars < 1 || stars > 5) return json(400, { error: "1 ile 5 yıldız arasında seç." });
       const voterKey = keyFor(post);
 
-      // Aynı anda gelen oylar birbirini silmesin diye koşullu yazma, gerekirse yeniden dene.
-      for (let attempt = 0; attempt < 6; attempt++) {
-        const found = await s.getWithMetadata(post, { type: "json" });
-        const data = { votes: {}, ...((found && found.data) || {}) };
-        data.votes = { ...data.votes, [voterKey]: stars };
-        const opts = found && found.etag ? { onlyIfMatch: found.etag } : { onlyIfNew: true };
-        const res = await s.setJSON(post, data, opts);
-        if (!res || res.modified !== false) return json(200, summary(data, voterKey));
-        await new Promise((r) => setTimeout(r, 50 + Math.random() * 150));
-      }
-      return json(503, { error: "Şu an çok yoğun, tekrar dene." });
+      // üyenin eski oyunu sil, yenisini yaz
+      const { blobs } = await s.list({ prefix: `v/${post}/${voterKey}/` });
+      await s.set(`v/${post}/${voterKey}/${stars}`, String(Date.now()));
+      await Promise.all(blobs.filter((b) => b.key !== `v/${post}/${voterKey}/${stars}`).map((b) => s.delete(b.key)));
+
+      const votes = await votesOf(s, post);
+      votes[voterKey] = stars; // listeleme yeni oyu henüz göstermese de sonuç doğru olsun
+      return json(200, summary(votes, voterKey));
     }
 
     return json(405, { error: "Desteklenmeyen istek." });
