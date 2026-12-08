@@ -20,7 +20,6 @@
           {% if post.rating is not none %}<div><dt>Puanımız</dt><dd class="rating">{{ stars(post.rating) }} <span><strong>{{ post.rating_text }}</strong>/10</span></dd></div>{% endif %}
           <div class="member-score"><dt>Üyelerin puanı</dt><dd class="rating">
             <span class="stars" role="img" aria-label="Henüz oy yok" id="mrStars"><span class="stars-fill" style="width: 0%">★★★★★</span>★★★★★</span>
-            <span><strong id="mrAvg">–</strong>/10</span>
             <span class="muted vote-count" id="mrCount" title="Oy veren üye sayısı">Henüz oy yok</span>
           </dd></div>
         </dl>

@@ -43,11 +43,13 @@
     }
     function show(d) {
       const avg = d.average;
-      $("mrAvg").textContent = avg == null ? "–" : String(avg);
       $("mrCount").textContent = d.count ? `(${d.count})` : "Henüz oy yok";
       const stars = $("mrStars");
       stars.firstElementChild.style.width = `${(avg || 0) * 10}%`;
-      stars.setAttribute("aria-label", avg == null ? "Henüz oy yok" : `10 üzerinden ${avg}, ${d.count} oy`);
+      // ortalama kadar yıldız sarı dolar (ör. ortalama 3 yıldız → 5 yıldızın 3'ü dolu)
+      const avg5 = avg == null ? null : Math.round(avg / 2 * 10) / 10;
+      stars.title = avg5 == null ? "" : `Ortalama ${avg5} yıldız`;
+      stars.setAttribute("aria-label", avg5 == null ? "Henüz oy yok" : `5 üzerinden ortalama ${avg5} yıldız, ${d.count} oy`);
       if (d.mine) {
         mark(d.mine);
         $("rateLabel").textContent = "Senin puanın:";
