@@ -61,6 +61,55 @@
       } catch (e) {}
     })();
   </script>
+  <script>
+    /* Sayfa geçiş animasyonları (View Transitions):
+       - menüdeki sıraya göre yeni sayfa sağdan ya da soldan kayarak gelir
+       - bir afişe tıklayınca afiş büyüyüp ekranı kaplar, ardından yazı / etkinlik sayfası açılır */
+    (function () {
+      var MENU = ["/yazilar/", "/etkinlikler/", "/arsiv/"{% for p in menu_pages %}, "{{ p.url }}"{% endfor %}];
+      function sira(url) {
+        try { var p = new URL(url, location.href); if (p.origin !== location.origin) return -1; p = p.pathname; } catch (e) { return -1; }
+        if (p.indexOf("/yazi/") === 0) return 0;
+        if (p.indexOf("/etkinlik/") === 0) return 1;
+        return MENU.indexOf(p);
+      }
+      var acilir = /^\/(yazi|etkinlik)\/[^/]+\/$/;
+      /* yeni sayfa: hangi yöne kayılacağını belirle */
+      window.addEventListener("pagereveal", function (e) {
+        var vt = e.viewTransition;
+        if (!vt || !vt.types) return;
+        var from = (window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url) || document.referrer;
+        if (!from) return;
+        var afis = false;
+        try { afis = sessionStorage.getItem("afisGecisi") === location.pathname; sessionStorage.removeItem("afisGecisi"); } catch (x) {}
+        if (afis) { vt.types.add("afis"); return; }
+        var a = sira(from), b = sira(location.href);
+        if (a < 0 || b < 0 || a === b) return;
+        vt.types.add(b > a ? "ileri" : "geri");
+      });
+      /* eski sayfa: tıklanan afişi işaretle, geçişte büyüsün */
+      function temizle() {
+        var eski = document.querySelectorAll("[data-afis-gecis]");
+        for (var i = 0; i < eski.length; i++) { eski[i].style.viewTransitionName = ""; eski[i].removeAttribute("data-afis-gecis"); }
+      }
+      document.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var link = e.target.closest && e.target.closest("a[href]");
+        if (!link || link.target === "_blank") return;
+        var url = new URL(link.href, location.href);
+        if (url.origin !== location.origin || !acilir.test(url.pathname)) return;
+        var resim = link.querySelector(".poster, .eposter-art, .album-slide img");
+        temizle();
+        try { sessionStorage.removeItem("afisGecisi"); } catch (x) {}
+        if (!resim) return;
+        resim.style.viewTransitionName = "afis-buyu";
+        resim.setAttribute("data-afis-gecis", "");
+        try { sessionStorage.setItem("afisGecisi", url.pathname); } catch (x) {}
+      });
+      /* geri tuşuyla dönülünce işaret kalmasın */
+      window.addEventListener("pageshow", temizle);
+    })();
+  </script>
   {% block head %}{% endblock %}
   {# Bağlantının üzerine gelince sonraki sayfa arka planda hazırlanır; tıklayınca anında açılır (Chrome/Edge) #}
   <script type="speculationrules">

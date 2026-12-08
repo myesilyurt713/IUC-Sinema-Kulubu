@@ -591,7 +591,31 @@ input[type=date] { color-scheme: dark; }
    Üst menü yerinde sabit kalır, yalnızca içerik yumuşakça değişir. */
 @view-transition { navigation: auto; }
 .site-header { view-transition-name: ust-menu; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+
+/* menü sırasına göre kayma: ileri → ekran sola kayar, yeni sayfa sağdan gelir; geri → tersi */
+@keyframes vt-cik-sola { to { transform: translateX(-100%); } }
+@keyframes vt-gir-sagdan { from { transform: translateX(100%); } }
+@keyframes vt-cik-saga { to { transform: translateX(100%); } }
+@keyframes vt-gir-soldan { from { transform: translateX(-100%); } }
+html:active-view-transition-type(ileri)::view-transition-old(root) { animation: vt-cik-sola .5s cubic-bezier(.65, 0, .3, 1) both; }
+html:active-view-transition-type(ileri)::view-transition-new(root) { animation: vt-gir-sagdan .5s cubic-bezier(.65, 0, .3, 1) both; }
+html:active-view-transition-type(geri)::view-transition-old(root) { animation: vt-cik-saga .5s cubic-bezier(.65, 0, .3, 1) both; }
+html:active-view-transition-type(geri)::view-transition-new(root) { animation: vt-gir-soldan .5s cubic-bezier(.65, 0, .3, 1) both; }
+html:active-view-transition-type(ileri)::view-transition-group(root),
+html:active-view-transition-type(geri)::view-transition-group(root) { background: var(--bg); overflow: hidden; }
+
+/* afiş büyüyüp ekranı kaplar, sonra yazı sayfası belirir */
+@keyframes vt-afis-buyu {
+  60% { opacity: 1; }
+  to { transform: none; width: 100vw; height: 100vh; opacity: 0; }
+}
+@keyframes vt-sonra-gel { 0%, 45% { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-sabit { to { opacity: 1; } }
+::view-transition-group(afis-buyu) { animation: vt-afis-buyu .75s cubic-bezier(.6, 0, .25, 1) both; z-index: 2; }
+::view-transition-old(afis-buyu) { animation: none; width: 100%; height: 100%; object-fit: cover; }
+html:active-view-transition-type(afis)::view-transition-old(root) { animation: vt-sabit .75s both; }
+html:active-view-transition-type(afis)::view-transition-new(root) { animation: vt-sonra-gel .75s ease both; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
