@@ -24,14 +24,19 @@
 {
   const form = document.getElementById("login");
   const msg = document.getElementById("msg");
-  Auth.user().then(u => { if (u) location.replace("/yonetici/panel/"); });
+  const notAdmin = () => Auth.ui.note(msg, "Bu hesap bir üye hesabı, yönetici değil. Yönetici olmak için yönetici koduyla ayrı bir hesap açmalısın.", "error");
+  Auth.user().then(u => { if (u && Auth.isAdmin(u)) location.replace("/yonetici/panel/"); });
   form.addEventListener("submit", e => {
     e.preventDefault();
     const email = form.email.value.trim(), password = form.password.value;
     if (!email || !password) return Auth.ui.note(msg, "E-posta ve şifreni yaz.", "error");
     Auth.ui.busy(form, true, "Giriş yapılıyor…");
     Auth.login(email, password)
-      .then(() => location.replace("/yonetici/panel/"))
+      .then(() => Auth.user())
+      .then(u => {
+        if (Auth.isAdmin(u)) return location.replace("/yonetici/panel/");
+        Auth.ui.busy(form, false); notAdmin();
+      })
       .catch(err => { Auth.ui.note(msg, err.message, "error"); Auth.ui.busy(form, false); });
   });
 }

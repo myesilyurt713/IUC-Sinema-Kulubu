@@ -22,11 +22,6 @@ function store(event, name) {
 const hash = (...parts) =>
   crypto.createHash("sha256").update(parts.join("|")).digest("hex").slice(0, 32);
 
-function clientIp(event) {
-  const h = event.headers || {};
-  return String(h["x-nf-client-connection-ip"] || h["x-forwarded-for"] || "").split(",")[0].trim() || "?";
-}
-
 const validSlug = (s) => typeof s === "string" && /^[a-z0-9][a-z0-9-]{0,120}$/.test(s);
 
 // Sitede gerçekten var olan yazıları /search.json'dan öğren (5 dk önbellek).
@@ -47,8 +42,23 @@ async function postExists(slug) {
   return known.slugs.has(slug);
 }
 
+// Kullanıcının rolleri (Netlify Identity app_metadata.roles).
+// Üyelik özelliğinden önce açılmış yönetici hesaplarında hiç rol yoktur; onlar yönetici sayılır.
+// Bu özellikten sonra açılan her hesap identity-signup.js ile "admin" ya da "member" rolü alır.
+function rolesOf(user) {
+  return (user && user.app_metadata && user.app_metadata.roles) || [];
+}
+function isAdmin(user) {
+  if (!user) return false;
+  const roles = rolesOf(user);
+  return roles.includes("admin") || roles.length === 0;
+}
+const currentUser = (context) => (context && context.clientContext && context.clientContext.user) || null;
+const displayName = (user) =>
+  String((user.user_metadata && user.user_metadata.full_name) || (user.email || "").split("@")[0] || "Üye").trim().slice(0, 60);
+
 function parseBody(event) {
   try { return JSON.parse(event.body || "{}") || {}; } catch (e) { return null; }
 }
 
-module.exports = { json, store, setStoreFactory, hash, clientIp, validSlug, postExists, parseBody };
+module.exports = { isAdmin, currentUser, displayName, json, store, setStoreFactory, hash, validSlug, postExists, parseBody };

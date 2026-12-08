@@ -197,6 +197,19 @@ a:hover { color: var(--accent); }
 .rate-stars button:hover { transform: scale(1.15); }
 .rate-msg { font-size: 13.5px; }
 
+/* ---------- üye menüsü ---------- */
+.nav-user { display: inline-flex; align-items: center; gap: 2px; }
+.nav-user:empty { display: none; }
+.nav-name { padding: 8px 6px 8px 12px; font-size: 15px; font-weight: 600; color: var(--text); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-out { background: none; border: 0; cursor: pointer; font: 500 15px var(--sans); color: var(--muted); padding: 8px 12px; border-radius: 999px; }
+.nav-out:hover { color: var(--text); background: var(--bg-3); }
+.member-only p { margin: 10px 0 0; }
+.member-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.member-links .btn { margin: 0; }
+.rate-label a { color: var(--accent); }
+.rate-msg a { color: var(--accent); }
+.gate-admin { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+
 /* ---------- yorumlar ---------- */
 .comments { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
 .comments h2 { font: 700 26px/1.2 var(--serif-display); margin: 0 0 18px; }
@@ -211,7 +224,7 @@ a:hover { color: var(--accent); }
 .comment-form h3 { font: 700 20px/1.2 var(--serif-display); margin: 0; }
 .comment-form .btn { justify-self: start; margin: 0; }
 .comment-form button:disabled { opacity: .6; cursor: wait; }
-.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.comment-form[hidden] { display: none; }
 
 /* ---------- yorum onayı (panel) ---------- */
 .mod { margin-bottom: 44px; }

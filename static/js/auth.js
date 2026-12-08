@@ -1,4 +1,4 @@
-/* Yönetici girişi – Netlify Identity (GoTrue) istemcisi */
+/* Üye ve yönetici girişi – Netlify Identity (GoTrue) istemcisi */
 (function (w) {
   var API = "/.netlify/identity";
   var KEY = "iuc-admin-session";
@@ -57,7 +57,7 @@
   var Auth = {
     signup: function (name, email, password, code) {
       return request("/signup", { method: "POST", json: {
-        email: email, password: password, data: { full_name: name, invite_code: code } } });
+        email: email, password: password, data: code ? { full_name: name, invite_code: code } : { full_name: name } } });
     },
     login: function (email, password) {
       return request("/token", { method: "POST", form: {
@@ -96,6 +96,11 @@
         save(null);
         if (t) return request("/logout", { method: "POST", headers: { Authorization: "Bearer " + t } }).catch(function () {});
       });
+    },
+    /* Üyelik özelliğinden önce açılan yönetici hesaplarının rolü yoktur; onlar da yönetici sayılır. */
+    isAdmin: function (u) {
+      var roles = (u && u.app_metadata && u.app_metadata.roles) || [];
+      return !!u && (roles.indexOf("admin") !== -1 || roles.length === 0);
     },
     displayName: function (u) {
       return (u && u.user_metadata && u.user_metadata.full_name) || (u && u.email) || "";

@@ -321,7 +321,7 @@
 
   // başlangıç: giriş yapılmamışsa giriş sayfasına
   Auth.user().then((u) => {
-    if (!u) return location.replace("/yonetici/");
+    if (!u || !Auth.isAdmin(u)) return location.replace("/yonetici/");
     me = Auth.displayName(u);
     $("hello").textContent = `Merhaba, ${me}`;
     loadList();

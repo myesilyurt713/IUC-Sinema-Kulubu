@@ -1,19 +1,18 @@
 // Okur yorumları.
-// Okurlar yorum gönderir; yorum "onay bekliyor" olarak saklanır ve sitede görünmez.
+// Yalnızca üyeler yorum gönderebilir; yorum "onay bekliyor" olarak saklanır ve sitede görünmez.
 // Yönetici panelinden onaylanan yorumlar yazının altında yayınlanır, reddedilenler silinir.
 //
 //   GET  ?post=<yazı>                 → yazının onaylı yorumları (herkese açık)
-//   POST { post, name, text }         → yeni yorum gönder (herkese açık, onaya düşer)
+//   POST { post, text }               → yeni yorum gönder (üye girişi gerekir, onaya düşer)
 //   GET  ?admin=pending | approved    → yönetici: onay bekleyen / yayındaki yorumlar
 //   POST { action: approve | reject | remove, id, post } → yönetici işlemleri
 //
 // Saklama (Netlify Blobs, "comments" deposu):
 //   pending/<id>            onay bekleyen yorum
 //   approved/<yazı>/<id>    yayındaki yorum
-//   rate/<ip özeti>         aynı adresten kısa sürede çok yorumu engellemek için
-const { json, store, hash, clientIp, validSlug, postExists, parseBody } = require("../lib/common");
+//   rate/<üye özeti>        aynı üyenin kısa sürede çok yorum göndermesini engellemek için
+const { json, store, hash, validSlug, postExists, parseBody, isAdmin, currentUser, displayName } = require("../lib/common");
 
-const MAX_NAME = 60;
 const MAX_TEXT = 2000;
 const RATE_WINDOW = 10 * 60 * 1000; // 10 dakika
 const RATE_MAX = 5;                 // bu sürede en fazla 5 yorum
@@ -30,7 +29,7 @@ async function readAll(s, prefix) {
 const publicView = (c) => ({ id: c.id, name: c.name, text: c.text, created: c.created });
 
 exports.handler = async (event, context) => {
-  const user = context && context.clientContext && context.clientContext.user;
+  const user = currentUser(context);
   const q = event.queryStringParameters || {};
   let s;
   try {
@@ -44,6 +43,7 @@ exports.handler = async (event, context) => {
     // ------------------------------------------------ yönetici
     if (q.admin || (event.httpMethod === "POST" && parseBody(event) && parseBody(event).action)) {
       if (!user) return json(401, { error: "Giriş yapman gerekiyor." });
+      if (!isAdmin(user)) return json(403, { error: "Bu bölüm yalnızca yöneticiler için." });
       const who = (user.user_metadata && user.user_metadata.full_name) || user.email || "yönetici";
 
       if (event.httpMethod === "GET") {
@@ -85,19 +85,17 @@ exports.handler = async (event, context) => {
 
     // ------------------------------------------------ okur: yorum gönder
     if (event.httpMethod === "POST") {
+      if (!user) return json(401, { error: "Yorum yazmak için üye girişi yapmalısın." });
       const body = parseBody(event);
       if (!body) return json(400, { error: "Geçersiz istek." });
-      // botlar için gizli alan: doluysa sessizce kabul etmiş gibi yap
-      if (body.website) return json(202, { ok: true });
 
       const post = body.post;
-      const name = clean(body.name, MAX_NAME);
+      const name = displayName(user);
       const text = clean(body.text, MAX_TEXT);
       if (!validSlug(post) || !(await postExists(post))) return json(400, { error: "Yazı bulunamadı." });
-      if (name.length < 2) return json(400, { error: "Lütfen adını yaz." });
       if (text.length < 3) return json(400, { error: "Yorum çok kısa." });
 
-      const ipKey = `rate/${hash("comment", clientIp(event))}`;
+      const ipKey = `rate/${hash("comment", user.sub || user.email)}`;
       const now = Date.now();
       const recent = ((await s.get(ipKey, { type: "json" })) || []).filter((t) => now - t < RATE_WINDOW);
       if (recent.length >= RATE_MAX) {
@@ -106,7 +104,7 @@ exports.handler = async (event, context) => {
       await s.setJSON(ipKey, [...recent, now]);
 
       const id = now.toString(36) + hash(Math.random(), now).slice(0, 10);
-      await s.setJSON(`pending/${id}`, { id, post, name, text, created: now });
+      await s.setJSON(`pending/${id}`, { id, post, name, email: user.email || "", user: user.sub || "", text, created: now });
       return json(202, { ok: true });
     }
 

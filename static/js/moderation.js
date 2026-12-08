@@ -29,7 +29,7 @@
     return `
       <li data-id="${esc(c.id)}" data-post="${esc(c.post)}">
         <div class="mod-head">
-          <strong>${esc(c.name)}</strong>
+          <strong>${esc(c.name)}</strong>${c.email ? ` <span class="muted">${esc(c.email)}</span>` : ""}
           <span class="muted">${when(c.created)} · <a href="/yazi/${esc(c.post)}/#yorumlar" target="_blank" rel="noopener">${esc(title)}</a></span>
         </div>
         <p class="mod-text">${esc(c.text).replace(/\n/g, "<br>")}</p>
@@ -95,7 +95,7 @@
   });
 
   Auth.user().then(async (u) => {
-    if (!u) return;
+    if (!u || !Auth.isAdmin(u)) return;
     try {
       const list = await (await fetch("/search.json")).json();
       list.forEach((p) => { titles[String(p.u).replace(/^\/yazi\/|\/$/g, "")] = p.f ? `${p.t} (${p.f})` : p.t; });

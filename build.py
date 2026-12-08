@@ -226,7 +226,11 @@ def main() -> None:
                             ("admin_forgot.html", "/yonetici/sifre/", "Şifre yenileme"),
                             ("admin_verify.html", "/yonetici/dogrula/", "Hesap doğrulama"),
                             ("admin_panel.html", "/yonetici/panel/", "Yönetici paneli")]:
-        render(tpl, rel, page_title=title, genre_names=GENRES)
+        render(tpl, rel, page_title=title, genre_names=GENRES, area="yonetici")
+    for tpl, rel, title in [("member_login.html", "/uye/", "Üye girişi"),
+                            ("member_signup.html", "/uye/kayit/", "Üye ol"),
+                            ("admin_forgot.html", "/uye/sifre/", "Şifre yenileme")]:
+        render(tpl, rel, page_title=title, area="uye")
     for p in posts:
         render("post.html", p["url"], post=p, page_title=p["title"])
     for kind, label, items in [("tur", "Tür", genres), ("etiket", "Etiket", tags),

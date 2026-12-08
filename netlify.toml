@@ -19,3 +19,8 @@
   [headers.values]
     X-Robots-Tag = "noindex"
     Cache-Control = "no-store"
+
+[[headers]]
+  for = "/uye/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

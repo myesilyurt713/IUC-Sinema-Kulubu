@@ -5,6 +5,8 @@
 //   GITHUB_REPO   – örn. myesilyurt713/IUC-Sinema-Kulubu
 //   GITHUB_BRANCH – (isteğe bağlı) varsayılan: main
 
+const { isAdmin } = require("../lib/common");
+
 const POSTS_DIR = "content/posts";
 const UPLOAD_DIR = "static/uploads";
 const MAX_TEXT = 300 * 1024;
@@ -69,6 +71,7 @@ async function putFile(path, contentB64, message, sha) {
 exports.handler = async (event, context) => {
   const user = context.clientContext && context.clientContext.user;
   if (!user) return json(401, { error: "Giriş yapman gerekiyor." });
+  if (!isAdmin(user)) return json(403, { error: "Bu bölüm yalnızca yöneticiler için." });
   if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_REPO) {
     return json(500, { error: "Sunucu ayarı eksik: GITHUB_TOKEN ve GITHUB_REPO Netlify'da tanımlanmalı." });
   }

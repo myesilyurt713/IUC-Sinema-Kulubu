@@ -1,72 +1,80 @@
-/* Yazı sayfası: üye puanları ve okur yorumları */
+/* Yazı sayfası: üye puanları ve okur yorumları (yorum yazmak ve puan vermek üyelere özel) */
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   const trDate = (ms) => { const d = new Date(ms); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
-  const fmt = (n) => String(n);
+  const back = encodeURIComponent(location.pathname);
+  const loginUrl = `/uye/?geri=${back}`;
+  const signupUrl = `/uye/kayit/?geri=${back}`;
+
+  function note(el, text, kind) {
+    el.textContent = text;
+    el.className = "note" + (kind ? " note-" + kind : "");
+    el.hidden = !text;
+  }
 
   async function call(url, body) {
-    const r = await fetch(url, body ? {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-    } : undefined);
+    const t = await Auth.token();
+    const headers = { ...(t ? { Authorization: "Bearer " + t } : {}), ...(body ? { "Content-Type": "application/json" } : {}) };
+    const r = await fetch(url, body ? { method: "POST", headers, body: JSON.stringify(body) } : { headers });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || "Sunucuya ulaşılamadı.");
+    if (!r.ok) throw Object.assign(new Error(d.error || "Sunucuya ulaşılamadı."), { status: r.status });
     return d;
   }
+
+  const userReady = Auth.user();
+  document.querySelectorAll("[data-geri]").forEach((a) => { a.href += `?geri=${back}`; });
 
   // ------------------------------------------------------------ üye puanı
   const rate = $("rate");
   if (rate) {
     const post = rate.dataset.post;
     const API = "/.netlify/functions/ratings";
-    const KEY = "iuc-voter";
-    let voter = "";
-    try {
-      voter = localStorage.getItem(KEY) || "";
-      if (!voter) {
-        voter = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
-        localStorage.setItem(KEY, voter);
-      }
-    } catch (e) { voter = ""; }
     const buttons = [...rate.querySelectorAll("[data-stars]")];
+    let member = null;
 
     function mark(n) {
       buttons.forEach((b) => {
-        const on = +b.dataset.stars <= n;
-        b.classList.toggle("is-on", on);
+        b.classList.toggle("is-on", +b.dataset.stars <= n);
         b.setAttribute("aria-checked", String(+b.dataset.stars === n));
       });
     }
     function show(d) {
       const avg = d.average;
-      $("mrAvg").textContent = avg == null ? "–" : fmt(avg);
-      $("mrCount").textContent = d.count ? `(${d.count} kişi oyladı)` : "Henüz oy yok";
+      $("mrAvg").textContent = avg == null ? "–" : String(avg);
+      $("mrCount").textContent = d.count ? `(${d.count})` : "Henüz oy yok";
       const stars = $("mrStars");
       stars.firstElementChild.style.width = `${(avg || 0) * 10}%`;
-      stars.setAttribute("aria-label", avg == null ? "Henüz oy yok" : `10 üzerinden ${fmt(avg)}, ${d.count} oy`);
+      stars.setAttribute("aria-label", avg == null ? "Henüz oy yok" : `10 üzerinden ${avg}, ${d.count} oy`);
       if (d.mine) {
         mark(d.mine);
         $("rateLabel").textContent = "Senin puanın:";
       }
     }
 
-    call(`${API}?post=${encodeURIComponent(post)}&voter=${encodeURIComponent(voter)}`)
-      .then((d) => { show(d); rate.hidden = !voter; })
-      .catch(() => { $("mrCount").textContent = "Puanlar şu an yüklenemedi"; });
+    userReady.then((u) => {
+      member = u;
+      if (!u) $("rateLabel").innerHTML = `Puan vermek için <a href="${loginUrl}">giriş yap</a>:`;
+      return call(`${API}?post=${encodeURIComponent(post)}`);
+    }).then(show).catch(() => { $("mrCount").textContent = "Puanlar şu an yüklenemedi"; });
 
     buttons.forEach((b) => {
       b.addEventListener("mouseenter", () => buttons.forEach((x) => x.classList.toggle("is-hover", +x.dataset.stars <= +b.dataset.stars)));
       b.addEventListener("click", async () => {
+        if (!member) {
+          $("rateMsg").innerHTML = `Puan vermek üyelere özel. <a href="${loginUrl}">Giriş yap</a> ya da <a href="${signupUrl}">üye ol</a>.`;
+          return;
+        }
         const n = +b.dataset.stars;
         mark(n);
         $("rateMsg").textContent = "Kaydediliyor…";
         try {
-          show(await call(API, { post, voter, stars: n }));
+          show(await call(API, { post, stars: n }));
           $("rateMsg").textContent = "Teşekkürler! Puanını istediğin zaman değiştirebilirsin.";
         } catch (err) {
-          $("rateMsg").textContent = err.message;
+          $("rateMsg").textContent = err.status === 401 ? "Oturumun kapanmış, yeniden giriş yap." : err.message;
         }
       });
     });
@@ -80,7 +88,7 @@
     const API = "/.netlify/functions/comments";
     const form = $("commentForm");
 
-    call(`${API}?post=${encodeURIComponent(post)}`).then((d) => {
+    fetch(`${API}?post=${encodeURIComponent(post)}`).then((r) => r.json()).then((d) => {
       const list = d.comments || [];
       $("commentCount").textContent = list.length ? `(${list.length})` : "";
       $("commentState").textContent = "Henüz yorum yok. İlk yorumu sen yaz!";
@@ -93,35 +101,30 @@
         </li>`).join("");
     }).catch(() => { $("commentState").textContent = "Yorumlar şu an yüklenemedi."; });
 
-    try { form.elements.name.value = localStorage.getItem("iuc-comment-name") || ""; } catch (e) {}
+    userReady.then((u) => {
+      $("commentLogin").hidden = !!u;
+      form.hidden = !u;
+      if (u) $("commentAs").textContent = Auth.displayName(u);
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = form.elements.name.value.trim();
       const text = form.elements.text.value.trim();
       const msg = $("commentMsg");
-      if (name.length < 2) return note(msg, "Lütfen adını yaz.", "error");
       if (text.length < 3) return note(msg, "Yorumun çok kısa.", "error");
       const btn = form.querySelector("button[type=submit]");
       btn.disabled = true;
       btn.textContent = "Gönderiliyor…";
       try {
-        await call(API, { post, name, text, website: form.elements.website.value });
-        try { localStorage.setItem("iuc-comment-name", name); } catch (err) {}
+        await call(API, { post, text });
         form.elements.text.value = "";
         note(msg, "Teşekkürler! Yorumun yönetici onayından sonra burada görünecek.", "ok");
       } catch (err) {
-        note(msg, err.message, "error");
+        note(msg, err.status === 401 ? "Oturumun kapanmış, yeniden giriş yap." : err.message, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Yorumu gönder";
       }
     });
-  }
-
-  function note(el, text, kind) {
-    el.textContent = text;
-    el.className = "note" + (kind ? " note-" + kind : "");
-    el.hidden = !text;
   }
 }

@@ -19,6 +19,7 @@ Kulübün film yazılarının yayınlandığı sade ve hızlı bir site. Yazıla
 
 - `/` – karşılama sayfası: **Okur olarak gir** ve **Yönetici girişi**
 - `/yazilar/` – yazıların listelendiği ana sayfa
+- `/uye/`, `/uye/kayit/` – üye girişi ve e-postayla üye olma
 - `/yonetici/` – yönetici girişi, şifre yenileme ve kayıt
 - `/yonetici/panel/` – yazı ekleme, düzenleme ve silme
 
@@ -42,17 +43,23 @@ deposuna yazılır; Netlify siteyi 1–2 dakika içinde yeniden yayınlar.
 Yönetici kodunu değiştirmek için Netlify'da `ADMIN_INVITE_CODE` değerini güncelleyip siteyi yeniden yayınlamak yeterli.
 Eski kodla artık kayıt yapılamaz; mevcut yöneticiler etkilenmez.
 
-### Okur yorumları ve üye puanları
+### Üyelik, yorumlar ve üye puanları
 
-- **Yorumlar:** Her yazının altında bir yorum formu var. Gönderilen yorumlar hemen yayınlanmaz;
-  yönetici panelinin en üstündeki **Onay bekleyen yorumlar** bölümüne düşer. **Onayla ve yayınla**
-  denilen yorum yazının altında görünür, **Reddet** denilen silinir. Yayındaki bir yorum da
-  **Yayındaki yorumlar** düğmesinden kaldırılabilir.
-- **Üye puanları:** Okurlar her filme 1–5 yıldız verebilir. Yazı sayfasında "Puanımız"ın yanında
-  **Üyelerin puanı** 10 üzerinden ortalama ve kaç kişinin oy verdiğiyle görünür. Aynı tarayıcıdan
-  verilen oy tekrar tıklanınca güncellenir, ikinci oy sayılmaz.
+- **Üyelik:** Okurlar `/uye/kayit/` sayfasından e-posta ve şifreyle üye olur, e-postadaki bağlantıyla
+  hesabını onaylar ve `/uye/` sayfasından giriş yapar. Üyelik de Netlify Identity'yi kullanır;
+  yönetici kodu girmeden açılan hesaplar **üye** (member), doğru kodla açılanlar **yönetici** (admin)
+  rolü alır (`netlify/functions/identity-signup.js`). Üyeler yönetici paneline giremez.
+  Bu özellikten önce açılmış, rolü olmayan hesaplar yönetici sayılır. Bir hesabın rolünü
+  Netlify'da Identity > kullanıcı > Roles bölümünden de değiştirebilirsiniz.
+- **Yorumlar (yalnızca üyeler):** Her yazının altında yorum formu var; yorum üyenin adıyla gönderilir
+  ama hemen yayınlanmaz. Yönetici panelinin en üstündeki **Onay bekleyen yorumlar** bölümünden
+  **Onayla ve yayınla** ya da **Reddet** denir. Yayındaki bir yorum **Yayındaki yorumlar**dan kaldırılabilir.
+- **Üye puanları (yalnızca üyeler):** Üyeler her filme 1–5 yıldız verir. Yazı sayfasında "Puanımız"ın
+  yanında **Üyelerin puanı** 10 üzerinden ortalama ve parantez içinde oy sayısıyla görünür, örn. `8.4/10 (12)`.
+  Her üyenin bir oyu vardır; tekrar tıklarsa oyu güncellenir.
 - Yorumlar ve puanlar Netlify Blobs'ta saklanır (`netlify/functions/comments.js`, `ratings.js`).
-  Ek bir ayar ya da ortam değişkeni gerekmez; Netlify `package.json`'daki paketi kendisi kurar.
+  Ek bir ortam değişkeni gerekmez; Netlify `package.json`'daki paketi kendisi kurar.
+- Onay e-postası şablonu (`/eposta/onay.html`) artık hem üyeler hem yöneticiler için genel bir metin içerir.
 
 ### Alternatif: Pages CMS
 

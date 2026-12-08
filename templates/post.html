@@ -21,10 +21,10 @@
           <div class="member-score"><dt>Üyelerin puanı</dt><dd class="rating">
             <span class="stars" role="img" aria-label="Henüz oy yok" id="mrStars"><span class="stars-fill" style="width: 0%">★★★★★</span>★★★★★</span>
             <span><strong id="mrAvg">–</strong>/10</span>
-            <span class="muted vote-count" id="mrCount">Henüz oy yok</span>
+            <span class="muted vote-count" id="mrCount" title="Oy veren üye sayısı">Henüz oy yok</span>
           </dd></div>
         </dl>
-        <div class="rate" id="rate" data-post="{{ post.slug }}" hidden>
+        <div class="rate" id="rate" data-post="{{ post.slug }}">
           <span class="rate-label" id="rateLabel">Sen de puan ver:</span>
           <div class="rate-stars" role="radiogroup" aria-labelledby="rateLabel">
             {% for n in range(1, 6) %}<button type="button" role="radio" aria-checked="false" data-stars="{{ n }}" aria-label="{{ n }} yıldız ({{ n * 2 }}/10)">★</button>{% endfor %}
@@ -57,15 +57,17 @@
       <p class="muted" id="commentState">Yorumlar yükleniyor…</p>
       <ol class="comment-list" id="commentList"></ol>
 
-      <form class="comment-form form" id="commentForm" novalidate>
+      <div class="comment-form member-only" id="commentLogin" hidden>
         <h3>Düşüncelerini paylaş</h3>
-        <label>Adın
-          <input name="name" required maxlength="60" autocomplete="name">
-        </label>
+        <p>Yorum yazmak ve filme puan vermek üyelere özel.</p>
+        <p class="member-links"><a class="btn btn-sm" data-geri href="/uye/kayit/">E-postayla üye ol</a> <a class="btn btn-ghost btn-sm" data-geri href="/uye/">Giriş yap</a></p>
+      </div>
+      <form class="comment-form form" id="commentForm" hidden novalidate>
+        <h3>Düşüncelerini paylaş</h3>
+        <p class="muted small">Yorumun <strong id="commentAs"></strong> adıyla görünecek.</p>
         <label>Yorumun
           <textarea name="text" rows="5" required maxlength="2000" placeholder="Film ya da yazı hakkında ne düşünüyorsun?"></textarea>
         </label>
-        <label class="hp" aria-hidden="true">Web siteniz <input name="website" tabindex="-1" autocomplete="off"></label>
         <p class="muted small">Yorumun, yönetici onayından sonra yayınlanır.</p>
         <p class="note" id="commentMsg" hidden></p>
         <button class="btn" type="submit">Yorumu gönder</button>
