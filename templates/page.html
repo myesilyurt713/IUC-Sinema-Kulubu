@@ -4,6 +4,18 @@
   <div class="wrap"><h1>{{ page.title }}</h1></div>
 </section>
 <div class="wrap-narrow section">
+  {% if page.slug == "hakkimizda" %}
+  <div class="about-logos">
+    <figure>
+      <div class="about-logo about-logo-club"><img src="/img/kulup-logo.png" width="600" height="467" alt="{{ site.title }} logosu"></div>
+      <figcaption>{{ site.title }}</figcaption>
+    </figure>
+    <figure>
+      <div class="about-logo about-logo-inst"><img src="/img/iuc-logo-dikey.jpg" width="447" height="447" alt="İstanbul Üniversitesi-Cerrahpaşa logosu"></div>
+      <figcaption>Bağlı olduğumuz kurum: İstanbul Üniversitesi-Cerrahpaşa</figcaption>
+    </figure>
+  </div>
+  {% endif %}
   <div class="prose">{{ page.html|safe }}</div>
 </div>
 {% endblock %}
