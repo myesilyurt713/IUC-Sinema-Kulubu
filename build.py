@@ -213,7 +213,8 @@ def main() -> None:
     env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                       autoescape=select_autoescape(["html", "xml"]),
                       trim_blocks=True, lstrip_blocks=True)
-    common = {"site": site, "menu_pages": [p for p in pages if p["menu"]],
+    css_v = hashlib.sha1((ROOT / "static/css/style.css").read_bytes()).hexdigest()[:10]
+    common = {"css_v": css_v, "site": site, "menu_pages": [p for p in pages if p["menu"]],
               "genres": genres, "authors": authors}
 
     def render(tpl, rel, **ctx):
