@@ -55,7 +55,9 @@ Eski kodla artık kayıt yapılamaz; mevcut yöneticiler etkilenmez.
   ama hemen yayınlanmaz. Yönetici panelinin en üstündeki **Onay bekleyen yorumlar** bölümünden
   **Onayla ve yayınla** ya da **Reddet** denir. Yayındaki bir yorum **Yayındaki yorumlar**dan kaldırılabilir.
 - **Üye puanları (yalnızca üyeler):** Üyeler her filme 1–5 yıldız verir. Yazı sayfasında "Puanımız"ın
-  yanında **Üyelerin puanı** 10 üzerinden ortalama ve parantez içinde oy sayısıyla görünür, örn. `8.4/10 (12)`.
+  yanında **Üyelerin puanı** yıldızlarla görünür: verilen oyların ortalaması kadar yıldızın içi sarıyla dolar
+  (ör. 5 kişi 5, 5 kişi 1 yıldız verirse ortalama 3, yani 3 yıldız dolu), yanında parantez içinde oy sayısı.
+  Üyeler yazı ekleyemez; yalnızca mevcut yazılara yorum yazıp puan verebilir.
   Her üyenin bir oyu vardır; tekrar tıklarsa oyu güncellenir.
 - Yorumlar ve puanlar Netlify Blobs'ta saklanır (`netlify/functions/comments.js`, `ratings.js`).
   Ek bir ortam değişkeni gerekmez; Netlify `package.json`'daki paketi kendisi kurar.

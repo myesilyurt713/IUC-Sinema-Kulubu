@@ -1,4 +1,4 @@
-// Üye puanları: üyeler filme 1–5 yıldız verir, sitede 10 üzerinden ortalama ve oy sayısı görünür.
+// Üye puanları: üyeler filme 1–5 yıldız verir, sitede ortalama kadar dolu yıldız ve oy sayısı görünür.
 //
 //   GET  ?post=<yazı>              → { average, count, mine }  (mine yalnızca giriş yapmış üyeye)
 //   POST { post, stars: 1..5 }     → oyu kaydeder; üye girişi gerekir, aynı üye tekrar oy verirse oyu güncellenir
