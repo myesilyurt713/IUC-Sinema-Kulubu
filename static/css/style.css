@@ -371,3 +371,10 @@ input[type=date] { color-scheme: dark; }
   .post-list li { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .gate-lights { animation: none; } }
+
+/* ---------- sayfa düzenleme (panel) ---------- */
+.pages-admin { margin-top: 44px; }
+.page-editor { display: grid; gap: 16px; max-width: 820px; }
+.page-editor[hidden] { display: none; }
+.page-editor textarea { min-height: 360px; font: 400 17px/1.7 var(--serif); }
+.page-editor .btn { justify-self: start; margin: 0; }

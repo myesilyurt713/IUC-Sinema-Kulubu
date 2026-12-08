@@ -6,5 +6,3 @@ title: Hakkımızda
 Yazılarımızda puan verdiğimizde 10 üzerinden puanlıyoruz. Filmin sonunu anlatan yazıların başına mutlaka **sürpriz bozan uyarısı** koyuyoruz.
 
 Gösterim takvimimiz ve duyurularımız için kulübün sosyal medya hesaplarını takip edebilirsiniz.
-
-*Bu sayfayı yazar panelinden kendi kulübünüze göre düzenleyebilirsiniz.*

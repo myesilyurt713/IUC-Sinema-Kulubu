@@ -40,7 +40,31 @@
     </div>
     <p class="muted" id="listState">Yazılar yükleniyor…</p>
     <ul class="post-list" id="postList"></ul>
+
+    <section class="pages-admin" aria-labelledby="pagesTitle">
+      <div class="section-head">
+        <h2 id="pagesTitle">Sayfalar</h2>
+      </div>
+      <p class="muted" id="pageState">Sayfalar yükleniyor…</p>
+      <ul class="post-list" id="pageList"></ul>
+    </section>
   </div>
+
+  <!-- sayfa düzenleyici (ör. Hakkımızda) -->
+  <form id="pageEditor" class="editor page-editor" hidden novalidate>
+    <div class="section-head">
+      <h2>Sayfayı düzenle</h2>
+      <button class="btn btn-ghost" type="button" id="pageCancel">← Listeye dön</button>
+    </div>
+    <label>Sayfa başlığı <small>(menüde görünür)</small>
+      <input name="title" required maxlength="80">
+    </label>
+    <label>İçerik <small>(paragraflar arasında bir satır boşluk bırak; **kalın**, *italik* yazabilirsin)</small>
+      <textarea name="body" rows="16"></textarea>
+    </label>
+    <p class="note" id="pageMsg" hidden></p>
+    <button class="btn" type="submit">Kaydet ve yayınla</button>
+  </form>
 
   <!-- yazı düzenleyici -->
   <form id="editor" class="editor" hidden novalidate>
@@ -129,4 +153,4 @@
   </form>
 </section>
 {% endblock %}
-{% block scripts %}<script src="/js/panel.js"></script><script src="/js/moderation.js"></script>{% endblock %}
+{% block scripts %}<script src="/js/panel.js"></script><script src="/js/moderation.js"></script><script src="/js/pages-admin.js"></script>{% endblock %}
