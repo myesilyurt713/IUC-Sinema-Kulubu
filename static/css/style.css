@@ -411,29 +411,3 @@ input[type=date] { color-scheme: dark; }
 .page-editor textarea { min-height: 360px; font: 400 17px/1.7 var(--serif); }
 .page-editor .btn { justify-self: start; margin: 0; }
 
-/* açılış perdesi (yalnızca html.perde-var iken, oturum başına bir kez) */
-.perde { display: none; }
-.perde-var .perde { display: block; position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; }
-.perde-var body { overflow: hidden; }
-.perde-kanat {
-  position: absolute; top: 0; bottom: 0; width: 50.5%;
-  background:
-    linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 80%, rgba(0,0,0,.45)),
-    repeating-linear-gradient(90deg, #5e0a0d 0, #8f1218 22px, #b81c22 40px, #8f1218 58px, #5e0a0d 80px);
-  transition: transform 1.8s cubic-bezier(.7, 0, .25, 1);
-  will-change: transform;
-}
-.perde-sol { left: 0; box-shadow: inset -26px 0 40px -12px rgba(0,0,0,.65); transform-origin: left center; }
-.perde-sag { right: 0; box-shadow: inset 26px 0 40px -12px rgba(0,0,0,.65); transform-origin: right center; }
-.perde-sacak {
-  position: absolute; left: 0; right: 0; top: 0; height: 64px;
-  background: linear-gradient(180deg, #3d0608, #7a0f14);
-  -webkit-mask: radial-gradient(circle at 50% 100%, transparent 15px, #000 16px) 0 0 / 40px 64px repeat-x;
-          mask: radial-gradient(circle at 50% 100%, transparent 15px, #000 16px) 0 0 / 40px 64px repeat-x;
-  border-top: 3px solid var(--accent);
-  box-shadow: 0 6px 18px rgba(0,0,0,.5);
-  transition: transform .9s ease .9s;
-}
-.perde-acil .perde-sol { transform: translateX(-102%) scaleX(.85); }
-.perde-acil .perde-sag { transform: translateX(102%) scaleX(.85); }
-.perde-acil .perde-sacak { transform: translateY(-110%); }
