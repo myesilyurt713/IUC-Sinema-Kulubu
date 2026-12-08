@@ -213,6 +213,13 @@ def main() -> None:
     env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                       autoescape=select_autoescape(["html", "xml"]),
                       trim_blocks=True, lstrip_blocks=True)
+
+    # Önbellek kırıcı: dosya değişince adresi de değişir (/css/style.css?v=ab12cd34),
+    # böylece tarayıcılar eski CSS/JS'i kullanmaya devam etmez.
+    def asset(path: str) -> str:
+        f = ROOT / "static" / path.lstrip("/")
+        return f"{path}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:8]}" if f.exists() else path
+    env.globals["asset"] = asset
     common = {"site": site, "menu_pages": [p for p in pages if p["menu"]],
               "genres": genres, "authors": authors}
 
