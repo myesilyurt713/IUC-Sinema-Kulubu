@@ -1,6 +1,8 @@
 // Netlify Identity bu fonksiyonu her yeni kayıtta otomatik çağırır.
-// Kayıt formundaki "Yönetici kodu", Netlify'da ADMIN_INVITE_CODE adıyla kaydedilen kodla
-// aynı değilse kayıt reddedilir. Kod ayarlanmamışsa hiç kimse kayıt olamaz.
+// - Yönetici kodu girilmeden yapılan kayıtlar üye kaydıdır ve kabul edilir.
+// - Yönetici kodu girilmişse, Netlify'da ADMIN_INVITE_CODE adıyla kaydedilen kodla aynı olmalı;
+//   değilse kayıt reddedilir (yanlış kodla yönetici olunamaz).
+// Rol (yönetici / üye), e-posta onaylandığında identity-signup.js tarafından atanır.
 const crypto = require("crypto");
 
 function same(a, b) {
@@ -20,8 +22,10 @@ exports.handler = async (event) => {
   const meta = user.user_metadata || {};
   const code = String(meta.invite_code || "").trim();
 
-  if (!secret || !code || !same(code, secret)) {
+  if (code && (!secret || !same(code, secret))) {
     return { statusCode: 403, body: JSON.stringify({ msg: "invite code is wrong" }) };
   }
   return { statusCode: 200, body: JSON.stringify({}) };
 };
+
+exports.same = same;

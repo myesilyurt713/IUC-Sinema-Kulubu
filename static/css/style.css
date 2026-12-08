@@ -185,6 +185,60 @@ a:hover { color: var(--accent); }
 .footer-links a:hover { color: var(--accent); }
 .footer-bottom { padding: 0 24px 30px; font-size: 13px; }
 
+/* ---------- üye puanı ---------- */
+.vote-count { font-size: 14px; font-weight: 400; }
+.rate { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: -6px 0 18px; }
+.rate[hidden] { display: none; }
+.rate-label { font-size: 14px; color: var(--muted); }
+.rate-stars { display: inline-flex; }
+.rate-stars button { background: none; border: 0; padding: 2px 3px; cursor: pointer; font-size: 26px; line-height: 1; color: #4a3f36; transition: color .12s, transform .12s; }
+.rate-stars button.is-on, .rate-stars button.is-hover { color: var(--accent); }
+.rate-stars:hover button.is-on:not(.is-hover) { color: #4a3f36; }
+.rate-stars button:hover { transform: scale(1.15); }
+.rate-msg { font-size: 13.5px; }
+
+/* ---------- üye menüsü ---------- */
+.nav-user { display: inline-flex; align-items: center; gap: 2px; }
+.nav-user:empty { display: none; }
+.nav-name { padding: 8px 6px 8px 12px; font-size: 15px; font-weight: 600; color: var(--text); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-out { background: none; border: 0; cursor: pointer; font: 500 15px var(--sans); color: var(--muted); padding: 8px 12px; border-radius: 999px; }
+.nav-out:hover { color: var(--text); background: var(--bg-3); }
+.member-only p { margin: 10px 0 0; }
+.member-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.member-links .btn { margin: 0; }
+.rate-label a { color: var(--accent); }
+.rate-msg a { color: var(--accent); }
+.gate-admin { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+
+/* ---------- yorumlar ---------- */
+.comments { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
+.comments h2 { font: 700 26px/1.2 var(--serif-display); margin: 0 0 18px; }
+.comments h2 .muted { font-size: 18px; font-weight: 500; }
+.comment-list { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 14px; }
+.comment { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.comment-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; }
+.comment-head time { font-size: 13px; }
+.comment p { margin: 8px 0 0; font: 400 17px/1.65 var(--serif); color: #e9e0d4; overflow-wrap: anywhere; }
+.avatar-sm { width: 30px; height: 30px; font-size: 14px; }
+.comment-form { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.comment-form h3 { font: 700 20px/1.2 var(--serif-display); margin: 0; }
+.comment-form .btn { justify-self: start; margin: 0; }
+.comment-form button:disabled { opacity: .6; cursor: wait; }
+.comment-form[hidden] { display: none; }
+
+/* ---------- yorum onayı (panel) ---------- */
+.mod { margin-bottom: 44px; }
+.mod h3 { font: 700 20px/1.2 var(--serif-display); margin: 28px 0 10px; }
+.count-pill { display: inline-block; vertical-align: middle; font: 700 13px/1 var(--sans); background: var(--accent); color: #1b1208; padding: 5px 9px; border-radius: 999px; margin-left: 6px; }
+.count-pill[hidden] { display: none; }
+.mod-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.mod-list li { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.mod-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.mod-head .muted { font-size: 13.5px; }
+.mod-text { margin: 8px 0 12px; overflow-wrap: anywhere; }
+.mod-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mod-actions button:disabled { opacity: .5; }
+
 /* responsive */
 @media (max-width: 860px) {
   .feature { grid-template-columns: 1fr; padding: 22px; gap: 24px; }

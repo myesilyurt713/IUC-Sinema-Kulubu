@@ -1,6 +1,6 @@
 {% extends "_admin.html" %}
 {% block card %}
-<p class="eyebrow">Yönetici</p>
+<p class="eyebrow">Hesap</p>
 <h1 id="title">Bağlantı kontrol ediliyor…</h1>
 <p class="note" id="msg" hidden></p>
 <form id="newpass" class="form" hidden novalidate>
@@ -12,8 +12,8 @@
   </label>
   <button class="btn btn-block" type="submit">Şifremi kaydet</button>
 </form>
-<p id="go" hidden><a class="btn btn-block" href="/yonetici/panel/">Yönetici paneline git</a></p>
-<p class="auth-back"><a href="/yonetici/">← Yönetici girişine dön</a></p>
+<p id="go" hidden><a class="btn btn-block" id="goLink" href="/yazilar/">Yazılara git</a></p>
+<p class="auth-back"><a href="/yazilar/">← Yazılara dön</a></p>
 {% endblock %}
 {% block scripts %}
 <script>
@@ -24,13 +24,24 @@
   const go = document.getElementById("go");
   const params = new URLSearchParams(location.hash.slice(1));
   history.replaceState(null, "", location.pathname);   /* bağlantıdaki tek kullanımlık kodu adres çubuğundan sil */
+  /* yönetici panele, üye kaldığı yazıya */
+  const showGo = () => Auth.user().then(u => {
+    const link = document.getElementById("goLink");
+    if (u && Auth.isAdmin(u)) { link.href = "/yonetici/panel/"; link.textContent = "Yönetici paneline git"; }
+    else {
+      let next = "/yazilar/";
+      try { next = localStorage.getItem("iuc-after-confirm") || next; localStorage.removeItem("iuc-after-confirm"); } catch (e) {}
+      link.href = next; link.textContent = next === "/yazilar/" ? "Yazılara git" : "Kaldığın yazıya dön";
+    }
+    go.hidden = false;
+  });
   const fail = err => { title.textContent = "Bağlantı geçersiz"; Auth.ui.note(msg, err.message, "error"); };
 
   if (params.get("confirmation_token")) {
     Auth.verify(params.get("confirmation_token"), "signup").then(() => {
       title.textContent = "Hesabın onaylandı!";
-      Auth.ui.note(msg, "Artık yönetici panelinden yazı ekleyebilirsin.", "ok");
-      go.hidden = false;
+      Auth.ui.note(msg, "Giriş yaptın. Artık yazılara yorum yazabilir ve filmlere puan verebilirsin.", "ok");
+      showGo();
     }).catch(fail);
   } else if (params.get("recovery_token")) {
     Auth.verify(params.get("recovery_token"), "recovery").then(() => {
@@ -52,7 +63,7 @@
       form.hidden = true;
       title.textContent = "Şifren değişti";
       Auth.ui.note(msg, "Yeni şifrenle giriş yaptın.", "ok");
-      go.hidden = false;
+      showGo();
     }).catch(err => { Auth.ui.note(msg, err.message, "error"); Auth.ui.busy(form, false); });
   });
 }

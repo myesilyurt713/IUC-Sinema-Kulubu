@@ -1,6 +1,6 @@
 {% extends "_admin.html" %}
 {% block card %}
-<p class="eyebrow">Yönetici</p>
+<p class="eyebrow">{{ "Üyelik" if area == "uye" else "Yönetici" }}</p>
 <h1>Şifreni mi unuttun?</h1>
 <p class="muted auth-lead">Kayıtlı e-posta adresini yaz, sana şifreni yenilemen için bir bağlantı gönderelim.</p>
 <form id="forgot" class="form" novalidate>
@@ -10,7 +10,7 @@
   <p class="note" id="msg" hidden></p>
   <button class="btn btn-block" type="submit">Bağlantıyı gönder</button>
 </form>
-<p class="auth-back"><a href="/yonetici/">← Yönetici girişine dön</a></p>
+{% if area == "uye" %}<p class="auth-back"><a href="/uye/">← Üye girişine dön</a></p>{% else %}<p class="auth-back"><a href="/yonetici/">← Yönetici girişine dön</a></p>{% endif %}
 {% endblock %}
 {% block scripts %}
 <script>

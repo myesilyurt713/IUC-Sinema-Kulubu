@@ -40,6 +40,7 @@
         <a href="/yazilar/">Yazılar</a>
         <a href="/arsiv/">Arşiv</a>
         {% for p in menu_pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
+        <span class="nav-user" id="navUser"></span>
         <a class="nav-search" href="/arsiv/#ara" aria-label="Yazılarda ara">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
@@ -68,6 +69,8 @@
     <div class="wrap footer-bottom muted">© {{ site.year }} {{ site.title }}</div>
   </footer>
   {% endblock %}
+  <script src="/js/auth.js"></script>
+  <script src="/js/uye.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
