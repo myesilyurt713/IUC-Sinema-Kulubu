@@ -26,17 +26,25 @@ const hash = (...parts) =>
 
 const validSlug = (s) => typeof s === "string" && /^[a-z0-9][a-z0-9-]{0,120}$/.test(s);
 
-// Sitede gerçekten var olan yazıları /search.json'dan öğren (5 dk önbellek).
-let known = { at: 0, slugs: null };
-async function postExists(slug) {
-  const base = (process.env.URL || "").replace(/\/$/, "");
+// Sitede gerçekten var olan yazıları /search.json'dan, etkinlikleri /etkinlikler.json'dan öğren (5 dk önbellek).
+// İstek hangi adrese geldiyse (canlı site ya da önizleme) o adresin listeleri kullanılır.
+let known = { at: 0, slugs: null, base: "" };
+async function postExists(slug, event) {
+  const host = event && event.headers && (event.headers["x-forwarded-host"] || event.headers.host);
+  const base = (host && /^[a-z0-9.-]+$/i.test(host) ? `https://${host}` : process.env.URL || "").replace(/\/$/, "");
   if (!base) return true;
-  if (!known.slugs || Date.now() - known.at > 5 * 60 * 1000) {
+  if (!known.slugs || known.base !== base || Date.now() - known.at > 5 * 60 * 1000) {
     try {
       const r = await fetch(`${base}/search.json`);
       if (!r.ok) return true;
       const list = await r.json();
-      known = { at: Date.now(), slugs: new Set(list.map((p) => String(p.u || "").replace(/^\/yazi\/|\/$/g, ""))) };
+      const slugs = new Set(list.map((p) => String(p.u || "").replace(/^\/yazi\/|\/$/g, "")));
+      // etkinliklerin üye düşünceleri "etkinlik--<ad>" anahtarıyla saklanır
+      try {
+        const er = await fetch(`${base}/etkinlikler.json`);
+        if (er.ok) (await er.json()).forEach((e) => slugs.add(`etkinlik--${e.s}`));
+      } catch (e) { /* etkinlik listesi yoksa yalnızca yazılar */ }
+      known = { at: Date.now(), slugs, base };
     } catch (e) {
       return true;
     }

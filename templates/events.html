@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import event_poster %}
+{% block description %}{{ site.title }} etkinliklerinden fotoğraflar ve afişler.{% endblock %}
+{% block content %}
+<section class="page-head album-head">
+  <div class="wrap">
+    <p class="eyebrow">Etkinlik albümü</p>
+    <h1>Birlikte izledik, konuştuk, çektik</h1>
+  </div>
+</section>
+
+{% if album %}
+<section class="wrap album" aria-roledescription="carousel" aria-label="Etkinlik fotoğrafları">
+  <div class="album-frame">
+    <div class="album-stage" id="albumStage" data-photos='{{ album|tojson }}'>
+      {# JS yokken ilk fotoğraf görünsün #}
+      {% set a = album[0] %}
+      <a class="album-slide is-on" href="{{ a.u }}">
+        <img src="{{ a.src }}" alt="{{ a.t }} etkinliğinden bir fotoğraf">
+        <span class="album-cap"><small>{{ a.d }}{% if a.k %} · {{ a.k }}{% endif %}</small><strong>{{ a.t }}</strong></span>
+      </a>
+    </div>
+    {% if album|length > 1 %}
+    <button class="album-arrow album-prev" type="button" id="albumPrev" aria-label="Önceki fotoğraf">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="album-arrow album-next" type="button" id="albumNext" aria-label="Sonraki fotoğraf">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    {% endif %}
+  </div>
+  <p class="album-hint muted">Fotoğrafa tıklayınca o etkinliğin sayfası açılır.</p>
+</section>
+{% endif %}
+
+<section class="wrap section">
+  <div class="section-head"><h2>Etkinliklerimiz</h2></div>
+  {% if events %}
+  <div class="eposter-grid">
+    {% for e in events %}{{ event_poster(e) }}{% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Henüz etkinlik eklenmedi. Çok yakında burada!</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="/js/album.js" defer></script>{% endblock %}

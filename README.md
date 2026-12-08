@@ -8,6 +8,7 @@ Kulübün film yazılarının yayınlandığı sade ve hızlı bir site. Yazıla
 |---|---|
 | `content/posts/` | Film yazıları (her yazı bir `.md` dosyası) |
 | `content/pages/` | Hakkımızda gibi sabit sayfalar |
+| `content/events/` | Etkinlik albümündeki etkinlikler (panelden eklenir) |
 | `data/site.yml` | Site adı, açıklama, Instagram adresi |
 | `static/uploads/` | Panelden yüklenen afiş ve görseller |
 | `templates/`, `static/css/` | Sitenin tasarımı |
@@ -21,7 +22,9 @@ Kulübün film yazılarının yayınlandığı sade ve hızlı bir site. Yazıla
 - `/yazilar/` – yazıların listelendiği ana sayfa
 - `/uye/`, `/uye/kayit/` – üye girişi ve e-postayla üye olma
 - `/yonetici/` – yönetici girişi, şifre yenileme ve kayıt
-- `/yonetici/panel/` – yazı ekleme, düzenleme ve silme
+- `/etkinlikler/` – etkinlik albümü: etkinlik fotoğrafları rastgele sırayla kayarak değişir, altında etkinlik afişleri
+- `/etkinlik/<ad>/` – etkinlik sayfası: kapak fotoğrafı, tarih, başlık, tür, ortak kulüpler, metin, fotoğraflar ve üyelerin düşünceleri
+- `/yonetici/panel/` – yazı ve etkinlik ekleme, düzenleme ve silme
 
 ## Yönetici sistemi
 
@@ -62,6 +65,18 @@ Eski kodla artık kayıt yapılamaz; mevcut yöneticiler etkilenmez.
 - Yorumlar ve puanlar Netlify Blobs'ta saklanır (`netlify/functions/comments.js`, `ratings.js`).
   Ek bir ortam değişkeni gerekmez; Netlify `package.json`'daki paketi kendisi kurar.
 - Onay e-postası şablonu (`/eposta/onay.html`) artık hem üyeler hem yöneticiler için genel bir metin içerir.
+
+### Etkinlik albümü
+
+- Yöneticiler panelin **Etkinlikler** bölümünden etkinlik ekler: ad, tarih, tür, ortak kulüpler (boş bırakılırsa
+  sayfada görünmez), metin, afiş (yüklenmezse otomatik afiş oluşur) ve fotoğraflar. **Kapak** seçilen fotoğraf etkinlik
+  sayfasının en üstünde geniş görünür; tüm fotoğraflar albüm sayfasında döner.
+- Etkinlik sayfasının en altında, yalnızca yöneticilerin gördüğü **Fotoğraf yükle** bölümü vardır.
+- Fotoğraflar tarayıcıda küçültülür ve `static/uploads/etkinlik/` klasörüne yüklenir. Her fotoğraf yüklemesi
+  `[skip netlify]` ile kaydedilir; site, etkinlik kaydedilince bir kez yeniden yayınlanır.
+- **Üyelerin düşünceleri** yorum sisteminin aynısıdır (yalnızca üyeler yazar, yönetici onayından sonra yayınlanır)
+  ve panelin **Onay bekleyen yorumlar** bölümünde "Etkinlik: …" başlığıyla görünür.
+- "Örnek:" ile başlayan iki etkinlik yalnızca örnektir; panelden silebilirsiniz.
 
 ### Alternatif: Pages CMS
 

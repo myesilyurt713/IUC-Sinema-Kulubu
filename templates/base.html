@@ -15,9 +15,12 @@
   <link rel="icon" href="/img/favicon-64.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/literata-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css?v={{ css_v }}">
   <style>
     /* açılış perdesi (yalnızca html.perde-var iken, oturum başına bir kez) */
@@ -58,7 +61,94 @@
       } catch (e) {}
     })();
   </script>
+  <script>
+    /* Sayfa geçiş animasyonları (View Transitions; Chrome, Edge, Safari 18+):
+       - menüdeki sıraya göre sayfalar sağa/sola kayar; aradaki sayfalar da durmadan kayarak geçer,
+         seçili menünün yuvarlak vurgusu da aynı anda yeni menüye kayar
+       - bir afişe ya da "Yazıyı oku"ya tıklayınca afiş büyüyüp ekranı kaplar, 1 sn kalır, yavaşça solar */
+    (function () {
+      var MENU = [["/yazilar/", "Yazılar", "Film yazıları"], ["/etkinlikler/", "Etkinlikler", "Etkinlik albümü"], ["/arsiv/", "Arşiv", "Tüm yazılar"]{% for p in menu_pages %}, [{{ p.url|tojson }}, {{ p.title|tojson }}, {{ site.title|tojson }}]{% endfor %}];
+      function sira(url) {
+        var p;
+        try { p = new URL(url, location.href); if (p.origin !== location.origin) return -1; p = p.pathname; } catch (e) { return -1; }
+        if (p.indexOf("/yazi/") === 0) return 0;
+        if (p.indexOf("/etkinlik/") === 0) return 1;
+        for (var i = 0; i < MENU.length; i++) if (MENU[i][0] === p) return i;
+        return -1;
+      }
+      window.menuSirasi = sira;
+      var acilir = /^\/(yazi|etkinlik)\/[^/]+\/$/;
+      var html = document.documentElement;
+
+      /* yeni sayfa: geçiş türünü belirle */
+      window.addEventListener("pagereveal", function (e) {
+        var vt = e.viewTransition;
+        if (!vt || !vt.types) return;
+        var from = (window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url) || document.referrer;
+        var afis = false;
+        try { afis = sessionStorage.getItem("afisGecisi") === location.pathname; sessionStorage.removeItem("afisGecisi"); } catch (x) {}
+        if (afis) { vt.types.add("afis"); return; }
+        if (!from) return;
+        var a = sira(from), b = sira(location.href);
+        if (a < 0 || b < 0 || a === b) return;
+        var yon = b > a ? 1 : -1, adim = Math.abs(b - a);
+        html.style.setProperty("--vt-yon", yon);
+        html.style.setProperty("--vt-adim", adim);
+        html.style.setProperty("--vt-sure", (0.25 + 0.4 * adim).toFixed(2) + "s");
+        /* aradaki sayfalar: her biri kendi başlığıyla ekrandan geçen bir sayfa */
+        var aradakiler = [];
+        for (var k = 1; k < adim; k++) {
+          var m = MENU[a + yon * k];
+          var d = document.createElement("div");
+          d.className = "vt-ara";
+          d.setAttribute("aria-hidden", "true");
+          d.style.viewTransitionName = "vt-ara-" + k;
+          d.innerHTML = '<div class="wrap"><p class="eyebrow"></p><h2></h2><div class="vt-ara-satir"><i></i><i></i><i></i></div></div>';
+          d.querySelector(".eyebrow").textContent = m[2];
+          d.querySelector("h2").textContent = m[1];
+          document.body.appendChild(d);
+          aradakiler.push(d);
+        }
+        vt.types.add(yon > 0 ? "ileri" : "geri");
+        vt.finished.finally(function () {
+          aradakiler.forEach(function (d) { d.remove(); });
+        });
+      });
+
+      /* eski sayfa: tıklanan afişi işaretle, geçişte büyüsün */
+      function temizle() {
+        var eski = document.querySelectorAll("[data-afis-gecis]");
+        for (var i = 0; i < eski.length; i++) { eski[i].style.viewTransitionName = ""; eski[i].removeAttribute("data-afis-gecis"); }
+      }
+      document.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var link = e.target.closest && e.target.closest("a[href]");
+        if (!link || link.target === "_blank") return;
+        var url = new URL(link.href, location.href);
+        if (url.origin !== location.origin || !acilir.test(url.pathname)) return;
+        var SEC = ".poster, .eposter-art, .album-slide img";
+        /* "Yazıyı oku" gibi afişsiz bağlantılarda aynı yazının sayfadaki afişi kullanılır */
+        var resim = link.querySelector(SEC);
+        if (!resim) {
+          var eslesen = document.querySelectorAll('a[href="' + url.pathname + '"]');
+          for (var i = 0; i < eslesen.length && !resim; i++) resim = eslesen[i].querySelector(SEC);
+        }
+        temizle();
+        try { sessionStorage.removeItem("afisGecisi"); } catch (x) {}
+        if (!resim) return;
+        resim.style.viewTransitionName = "afis-buyu";
+        resim.setAttribute("data-afis-gecis", "");
+        try { sessionStorage.setItem("afisGecisi", url.pathname); } catch (x) {}
+      });
+      /* geri tuşuyla dönülünce işaret kalmasın */
+      window.addEventListener("pageshow", temizle);
+    })();
+  </script>
   {% block head %}{% endblock %}
+  {# Bağlantının üzerine gelince sonraki sayfa arka planda hazırlanır; tıklayınca anında açılır (Chrome/Edge) #}
+  <script type="speculationrules">
+  {"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/yonetici/*"}}, {"not": {"href_matches": "/uye/*"}}, {"not": {"href_matches": "/.netlify/*"}}, {"not": {"selector_matches": "[target=_blank], [download]"}}]}, "eagerness": "moderate"}]}
+  </script>
 </head>
 <body>
   <div class="perde" id="perde" aria-hidden="true">
@@ -76,15 +166,39 @@
       </a>
       <nav class="nav" aria-label="Ana menü">
         <a href="/yazilar/">Yazılar</a>
+        <a href="/etkinlikler/">Etkinlikler</a>
         <a href="/arsiv/">Arşiv</a>
         {% for p in menu_pages %}<a href="{{ p.url }}">{{ p.title }}</a>{% endfor %}
         <span class="nav-user" id="navUser"></span>
+        <span class="nav-isaret" id="navIsaret" aria-hidden="true"></span>
         <a class="nav-search" href="/arsiv/#ara" aria-label="Yazılarda ara">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </a>
       </nav>
     </div>
   </header>
+  <script>
+    /* seçili menünün yuvarlak vurgusu (sayfa geçişinde yeni menüye kayar) */
+    (function () {
+      var nav = document.querySelector(".nav"), isaret = document.getElementById("navIsaret");
+      if (!nav || !isaret || !window.menuSirasi) return;
+      var i = menuSirasi(location.href);
+      var link = i < 0 ? null : nav.querySelectorAll(":scope > a:not(.nav-search)")[i];
+      if (!link) return;
+      link.setAttribute("aria-current", "page");
+      function yerlestir() {
+        isaret.style.left = link.offsetLeft + "px";
+        isaret.style.top = link.offsetTop + "px";
+        isaret.style.width = link.offsetWidth + "px";
+        isaret.style.height = link.offsetHeight + "px";
+        isaret.classList.add("is-on");
+      }
+      yerlestir();
+      if (document.fonts) document.fonts.ready.then(yerlestir);
+      window.addEventListener("resize", yerlestir);
+      document.addEventListener("DOMContentLoaded", yerlestir);
+    })();
+  </script>
   {% endblock %}
 
   <main id="icerik">
@@ -141,6 +255,7 @@
   </script>
   <script src="/js/auth.js"></script>
   <script src="/js/uye.js"></script>
+  <script src="/js/lightbox.js" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

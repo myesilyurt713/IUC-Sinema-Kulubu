@@ -24,3 +24,10 @@
   for = "/uye/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Yazı tiplerinin adı hiç değişmez: tarayıcı bir yıl önbellekte tutar, sayfa geçişlerinde yeniden indirilmez
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Access-Control-Allow-Origin = "*"

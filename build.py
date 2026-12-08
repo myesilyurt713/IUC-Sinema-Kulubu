@@ -175,6 +175,49 @@ def load_pages() -> list[dict]:
     return pages
 
 
+def load_events() -> list[dict]:
+    """Etkinlik albümü: content/events/*.md (yönetici panelinden eklenir)."""
+    events = []
+    folder = CONTENT / "events"
+    if not folder.exists():
+        return events
+    for path in sorted(folder.glob("*.md")):
+        meta, body = read_markdown(path)
+        if meta.get("draft"):
+            continue
+        stem = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
+        slug = slugify(meta.get("slug") or stem)
+        date = to_date(meta.get("date"), path.stem)
+        photos = as_list(meta.get("photos"))
+        html_body = render_md(body)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html_body)).strip()
+        e = {
+            "title": str(meta.get("title") or stem),
+            "type": str(meta.get("type") or "").strip(),
+            "clubs": as_list(meta.get("clubs")),
+            "poster": str(meta.get("poster") or "").strip(),
+            "photos": photos,
+            "cover": photos[0] if photos else "",
+            "date": date,
+            "date_tr": tr_date(date),
+            "day": date.day,
+            "month_tr": MONTHS_TR[date.month - 1],
+            "slug": slug,
+            "file": path.name,
+            "thread": f"etkinlik--{slug}",   # yorum (üye düşünceleri) anahtarı; yazı adlarıyla çakışmaz
+            "url": f"/etkinlik/{slug}/",
+            "html": html_body,
+            "summary": (text[:180].rsplit(" ", 1)[0] + "…") if len(text) > 180 else text,
+            "hue": poster_hue("etkinlik-" + slug),
+        }
+        events.append(e)
+    events.sort(key=lambda e: (e["date"], e["title"]), reverse=True)
+    for i, e in enumerate(events):
+        e["newer"] = events[i - 1] if i > 0 else None
+        e["older"] = events[i + 1] if i + 1 < len(events) else None
+    return events
+
+
 def group(posts, key, single=False, prefix=""):
     groups: dict[str, dict] = {}
     for p in posts:
@@ -201,6 +244,7 @@ def main() -> None:
     site = load_site()
     posts = load_posts()
     pages = load_pages()
+    events = load_events()
     genres = group(posts, "genres", prefix="tur")
     tags = group(posts, "tags", prefix="etiket")
     authors = group(posts, "author", single=True, prefix="yazar")
@@ -238,6 +282,16 @@ def main() -> None:
                                ("yazar", "Yazar", authors), ("yonetmen", "Yönetmen", directors)]:
         for g in items:
             render("list.html", g["url"], group=g, kind_label=label, page_title=f"{label}: {g['name']}")
+    # etkinlik albümü
+    album = [{"src": src, "u": e["url"], "t": e["title"], "d": e["date_tr"], "k": e["type"]}
+             for e in events for src in e["photos"]]
+    render("events.html", "/etkinlikler/", events=events, album=album, page_title="Etkinlik albümü")
+    for e in events:
+        render("event.html", e["url"], event=e, page_title=e["title"])
+    write("/etkinlikler.json", json.dumps(
+        [{"t": e["title"], "s": e["slug"], "u": e["url"], "d": e["date"].isoformat()} for e in events],
+        ensure_ascii=False))
+
     years: dict[int, list] = {}
     for p in posts:
         years.setdefault(p["date"].year, []).append(p)
@@ -269,7 +323,7 @@ def main() -> None:
             + "".join(items) + "</channel></rss>\n")
     write("/feed.xml", feed)
     print(f"Built {len(posts)} posts, {len(pages)} pages, {len(genres)} genres, "
-          f"{len(tags)} tags, {len(authors)} authors -> {OUT}")
+          f"{len(tags)} tags, {len(authors)} authors, {len(events)} events -> {OUT}")
 
 
 if __name__ == "__main__":

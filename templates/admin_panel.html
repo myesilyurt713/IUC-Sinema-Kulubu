@@ -41,6 +41,15 @@
     <p class="muted" id="listState">Yazılar yükleniyor…</p>
     <ul class="post-list" id="postList"></ul>
 
+    <section class="pages-admin" aria-labelledby="eventsTitle">
+      <div class="section-head">
+        <h2 id="eventsTitle">Etkinlikler</h2>
+        <button class="btn" id="newEvent" type="button">+ Yeni etkinlik</button>
+      </div>
+      <p class="muted" id="eventState">Etkinlikler yükleniyor…</p>
+      <ul class="post-list" id="eventList"></ul>
+    </section>
+
     <section class="pages-admin" aria-labelledby="pagesTitle">
       <div class="section-head">
         <h2 id="pagesTitle">Sayfalar</h2>
@@ -64,6 +73,68 @@
     </label>
     <p class="note" id="pageMsg" hidden></p>
     <button class="btn" type="submit">Kaydet ve yayınla</button>
+  </form>
+
+  <!-- etkinlik düzenleyici -->
+  <form id="eventEditor" class="editor" hidden novalidate>
+    <div class="section-head">
+      <h2 id="eventEditorTitle">Yeni etkinlik</h2>
+      <button class="btn btn-ghost" type="button" id="eventCancel">← Listeye dön</button>
+    </div>
+    <div class="editor-grid">
+      <div class="editor-main">
+        <label>Etkinliğin adı
+          <input name="title" required maxlength="140" placeholder="Örn. Bisiklet Hırsızları gösterimi ve söyleşi">
+        </label>
+        <div class="row2">
+          <label>Tarih <input name="date" type="date" required></label>
+          <label>Etkinlik türü
+            <input name="type" maxlength="60" list="eventTypes" placeholder="Örn. Film gösterimi">
+            <datalist id="eventTypes">
+              <option value="Film gösterimi"><option value="Söyleşi"><option value="Panel"><option value="Atölye">
+              <option value="Festival"><option value="Gezi"><option value="Tanışma buluşması"><option value="Kısa film yarışması">
+            </datalist>
+          </label>
+        </div>
+        <label>Ortak etkinlik yaptığımız kulüpler <small>(virgülle ayır; boş bırakılırsa sayfada görünmez)</small>
+          <input name="clubs" maxlength="400" placeholder="Örn. Fotoğrafçılık Kulübü, Edebiyat Kulübü">
+        </label>
+        <label>Etkinlik metni <small>(paragraflar arasında bir satır boşluk bırak; **kalın**, *italik* yazabilirsin)</small>
+          <textarea name="body" rows="14" placeholder="Etkinlikte neler oldu? Kimler geldi, neler konuşuldu?"></textarea>
+        </label>
+        <fieldset>
+          <legend>Fotoğraflar</legend>
+          <p class="muted small">Kapak olarak seçilen fotoğraf, etkinlik sayfasının en üstünde geniş olarak görünür. Tüm fotoğraflar etkinlik albümünde de döner.</p>
+          <label class="photo-drop" id="evDrop">
+            <input type="file" id="evFiles" accept="image/jpeg,image/png,image/webp" multiple>
+            <span><strong>Fotoğraf seç</strong> ya da buraya sürükle<br><small class="muted">Birden fazla fotoğraf seçebilirsin.</small></span>
+          </label>
+          <ul class="photo-grid" id="evPhotos"></ul>
+        </fieldset>
+      </div>
+      <aside class="editor-side">
+        <fieldset>
+          <legend>Afiş</legend>
+          <div class="poster-drop" id="evPosterBox">
+            <img id="evPosterImg" alt="" hidden>
+            <span id="evPosterHint" class="muted">Afiş yüklemezsen etkinlik adı ve tarihiyle otomatik bir afiş oluşur.</span>
+          </div>
+          <div class="row2">
+            <label class="btn btn-ghost file-btn">Afiş seç
+              <input type="file" id="evPosterFile" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <button class="btn btn-ghost" type="button" id="evPosterRemove" hidden>Kaldır</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Yayın</legend>
+          <label class="check"><input type="checkbox" name="draft"> Taslak olarak sakla (sitede görünmez)</label>
+        </fieldset>
+        <p class="note" id="eventMsg" hidden></p>
+        <button class="btn btn-block" type="submit">Kaydet ve yayınla</button>
+        <button class="btn btn-danger btn-block" type="button" id="eventDelete" hidden>Etkinliği sil</button>
+      </aside>
+    </div>
   </form>
 
   <!-- yazı düzenleyici -->
@@ -153,4 +224,4 @@
   </form>
 </section>
 {% endblock %}
-{% block scripts %}<script src="/js/panel.js"></script><script src="/js/moderation.js"></script><script src="/js/pages-admin.js"></script>{% endblock %}
+{% block scripts %}<script src="/js/panel.js"></script><script src="/js/moderation.js"></script><script src="/js/pages-admin.js"></script><script src="/js/etkinlik-ortak.js"></script><script src="/js/events-admin.js"></script>{% endblock %}
