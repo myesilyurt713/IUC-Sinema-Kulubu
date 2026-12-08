@@ -311,8 +311,8 @@ a:hover { color: var(--accent); }
   opacity: .55; animation: bulbs 2.4s ease-in-out infinite alternate; }
 @keyframes bulbs { from { opacity: .35; } to { opacity: .7; } }
 .gate-inner { position: relative; text-align: center; max-width: 620px; }
-.gate-logo { width: 180px; height: auto; margin: 0 auto 26px; }
-.gate-title { font: 900 clamp(42px, 8vw, 92px)/1 var(--serif-display); letter-spacing: -.02em; margin: 0 0 18px; }
+.gate-heading { margin: 0 0 30px; }
+.gate-logo { width: clamp(200px, 34vw, 300px); height: auto; margin: 0 auto; }
 .gate-lead { font: 400 clamp(17px, 2.2vw, 20px)/1.6 var(--serif); color: #d8cdbf; margin: 0 auto 32px; max-width: 520px; }
 .btn-big { font-size: 19px; padding: 16px 42px; box-shadow: 0 10px 30px rgba(233,166,64,.25); }
 .gate-count { font-size: 14px; margin: 14px 0 0; }
