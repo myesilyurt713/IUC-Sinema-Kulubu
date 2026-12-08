@@ -38,8 +38,8 @@ a:hover { color: var(--accent); }
 /* header */
 .site-header { position: sticky; top: 0; z-index: 5; background: rgba(20,17,15,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-.brand-mark { width: 34px; height: 34px; color: var(--text); flex: none; }
+.brand { display: flex; flex: none; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.brand-mark { width: auto; height: 30px; flex: none; }
 .brand-text { font: 700 19px/1 var(--serif-display); letter-spacing: .01em; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 500; font-size: 15px; color: var(--muted); }
@@ -184,6 +184,27 @@ a:hover { color: var(--accent); }
 .footer-links a { text-decoration: none; color: var(--muted); font-weight: 500; }
 .footer-links a:hover { color: var(--accent); }
 .footer-bottom { padding: 0 24px 30px; font-size: 13px; }
+.footer-brand { display: flex; align-items: center; gap: 18px; }
+.footer-club { width: 92px; height: auto; flex: none; }
+.footer-inst { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 22px; border-top: 1px solid var(--line); }
+.footer-inst img { height: 48px; width: auto; }
+.footer-inst p { margin: 0; font-size: 13.5px; max-width: 460px; }
+
+/* logolar: yazı başı / sonu, Hakkımızda */
+.post-club { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; text-decoration: none; color: var(--muted); font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.post-club img { height: 22px; width: auto; }
+.post-club:hover { color: var(--text); }
+.post-sign { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 44px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.post-sign-club { height: 34px; width: auto; }
+.post-sign-sep { width: 1px; align-self: stretch; background: var(--line); }
+.post-sign-inst { height: 44px; width: auto; }
+.about-logos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 0 40px; }
+.about-logos figure { margin: 0; }
+.about-logo { aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); display: grid; place-items: center; }
+.about-logo-club { background: #000; padding: 16%; }
+.about-logo-club img { width: 100%; height: auto; }
+.about-logo-inst img { width: 100%; height: 100%; object-fit: cover; }
+.about-logos figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); text-align: center; }
 
 /* ---------- üye puanı ---------- */
 .vote-count { font-size: 14px; font-weight: 400; }
@@ -259,8 +280,19 @@ a:hover { color: var(--accent); }
   .post-nav { grid-template-columns: 1fr; }
   .post-nav .next { grid-column: 1; }
 }
+@media (max-width: 600px) {
+  .post-sign { gap: 14px; }
+  .post-sign-club { height: 26px; }
+  .post-sign-inst { height: 34px; }
+  .footer-club { width: 70px; }
+  .about-logos { gap: 14px; }
+}
 @media (max-width: 420px) {
   .brand-text { display: none; }
+  .header-inner { padding: 0 14px; gap: 8px; }
+  .brand-mark { height: 24px; }
+  .nav { gap: 0; min-width: 0; }
+  .nav a { padding: 6px 6px; font-size: 13.5px; white-space: nowrap; }
 }
 
 /* ---------- giriş (karşılama) sayfası ---------- */
@@ -279,7 +311,7 @@ a:hover { color: var(--accent); }
   opacity: .55; animation: bulbs 2.4s ease-in-out infinite alternate; }
 @keyframes bulbs { from { opacity: .35; } to { opacity: .7; } }
 .gate-inner { position: relative; text-align: center; max-width: 620px; }
-.gate-mark { width: 64px; height: 64px; color: var(--text); margin: 0 auto 18px; }
+.gate-logo { width: 180px; height: auto; margin: 0 auto 26px; }
 .gate-title { font: 900 clamp(42px, 8vw, 92px)/1 var(--serif-display); letter-spacing: -.02em; margin: 0 0 18px; }
 .gate-lead { font: 400 clamp(17px, 2.2vw, 20px)/1.6 var(--serif); color: #d8cdbf; margin: 0 auto 32px; max-width: 520px; }
 .btn-big { font-size: 19px; padding: 16px 42px; box-shadow: 0 10px 30px rgba(233,166,64,.25); }

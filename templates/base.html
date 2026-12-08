@@ -12,7 +12,8 @@
   <meta property="og:locale" content="tr_TR">
   {% block og_image %}{% endblock %}
   <meta name="theme-color" content="#14110f">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/favicon-64.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,14 +27,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/yazilar/" aria-label="{{ site.title }} ana sayfa">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect x="3" y="9" width="34" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/>
-          <g fill="currentColor">
-            <rect x="6.5" y="12" width="3" height="3" rx=".6"/><rect x="6.5" y="18.5" width="3" height="3" rx=".6"/><rect x="6.5" y="25" width="3" height="3" rx=".6"/>
-            <rect x="30.5" y="12" width="3" height="3" rx=".6"/><rect x="30.5" y="18.5" width="3" height="3" rx=".6"/><rect x="30.5" y="25" width="3" height="3" rx=".6"/>
-          </g>
-          <path d="M17 15.5v9l7.5-4.5z" fill="var(--accent)"/>
-        </svg>
+        <img class="brand-mark" src="/img/kulup-isaret.png" width="240" height="118" alt="">
         <span class="brand-text">{{ site.title }}</span>
       </a>
       <nav class="nav" aria-label="Ana menü">
@@ -56,15 +50,24 @@
   {% block footer %}
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>
-        <p class="footer-title">{{ site.title }}</p>
-        <p class="muted">{{ site.description }}</p>
+      <div class="footer-brand">
+        <img class="footer-club" src="/img/kulup-logo.png" width="600" height="467" alt="{{ site.title }} logosu">
+        <div>
+          <p class="footer-title">{{ site.title }}</p>
+          <p class="muted">{{ site.description }}</p>
+        </div>
       </div>
       <div class="footer-links">
         {% if site.instagram %}<a href="{{ site.instagram }}" rel="noopener">Instagram</a>{% endif %}
         <a href="/feed.xml">RSS</a>
         <a href="/arsiv/">Tüm yazılar</a>
       </div>
+    </div>
+    <div class="wrap footer-inst">
+      <a href="https://www.iuc.edu.tr/" rel="noopener" aria-label="İstanbul Üniversitesi-Cerrahpaşa">
+        <img src="/img/iuc-logo-yatay.png" width="381" height="103" alt="İstanbul Üniversitesi-Cerrahpaşa logosu">
+      </a>
+      <p class="muted">{{ site.title }}, İstanbul Üniversitesi-Cerrahpaşa bünyesinde faaliyet gösteren bir öğrenci kulübüdür.</p>
     </div>
     <div class="wrap footer-bottom muted">© {{ site.year }} {{ site.title }}</div>
   </footer>

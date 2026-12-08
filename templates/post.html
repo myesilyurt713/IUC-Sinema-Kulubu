@@ -9,6 +9,7 @@
     <div class="wrap post-head-inner">
       {{ poster(post, "poster-lg") }}
       <div class="post-info">
+        <a class="post-club" href="/yazilar/"><img src="/img/kulup-isaret.png" width="240" height="118" alt="">{{ site.title }}</a>
         {% if post.film %}
         <p class="post-film">{{ post.film }}{% if post.year %} <span>({{ post.year }})</span>{% endif %}</p>
         {% endif %}
@@ -50,6 +51,12 @@
       {% for t in post.tag_links %}<li><a class="chip" href="{{ t.url }}">#{{ t.name }}</a></li>{% endfor %}
     </ul>
     {% endif %}
+
+    <aside class="post-sign" aria-label="Kulüp ve kurum">
+      <img class="post-sign-club" src="/img/kulup-isaret.png" width="240" height="118" alt="{{ site.title }} logosu">
+      <span class="post-sign-sep" aria-hidden="true"></span>
+      <img class="post-sign-inst" src="/img/iuc-logo-yatay.png" width="381" height="103" alt="İstanbul Üniversitesi-Cerrahpaşa logosu">
+    </aside>
 
     <section class="comments" id="yorumlar" data-post="{{ post.slug }}" aria-labelledby="commentsTitle">
       <h2 id="commentsTitle">Yorumlar <span class="muted" id="commentCount"></span></h2>
