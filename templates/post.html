@@ -74,7 +74,6 @@
         <label>Yorumun
           <textarea name="text" rows="5" required maxlength="2000" placeholder="Film ya da yazı hakkında ne düşünüyorsun?"></textarea>
         </label>
-        <p class="muted small">Yorumun, yönetici onayından sonra yayınlanır.</p>
         <p class="note" id="commentMsg" hidden></p>
         <button class="btn" type="submit">Yorumu gönder</button>
       </form>
@@ -87,4 +86,4 @@
   </div>
 </article>
 {% endblock %}
-{% block scripts %}<script src="/js/post.js" defer></script>{% endblock %}
+{% block scripts %}<script src="/js/yorum-ortak.js" defer></script><script src="/js/post.js" defer></script>{% endblock %}

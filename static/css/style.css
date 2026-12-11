@@ -260,6 +260,9 @@ a:hover { color: var(--accent); }
 .comment-head time { font-size: 13px; }
 .comment p { margin: 8px 0 0; font: 400 17px/1.65 var(--serif); color: #e9e0d4; overflow-wrap: anywhere; }
 .avatar-sm { width: 30px; height: 30px; font-size: 14px; }
+.comment-del { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 2px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.comment-del:hover, .comment-del:focus-visible { border-color: #d9534f; color: #ff8a80; }
+.comment-del:disabled { opacity: .5; cursor: wait; }
 .comment-form { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
 .comment-form h3 { font: 700 20px/1.2 var(--serif-display); margin: 0; }
 .comment-form .btn { justify-self: start; margin: 0; }
@@ -534,7 +537,7 @@ input[type=date] { color-scheme: dark; }
 .thought::before { content: "“"; position: absolute; top: -6px; left: 18px; font: 900 84px/1 var(--serif-display); color: var(--accent); opacity: .35; }
 .thought blockquote { position: relative; margin: 0; font: italic 400 19px/1.7 var(--serif); color: #efe5d8; overflow-wrap: anywhere; }
 .thought figcaption { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 15px; }
-.thought figcaption span:last-child { display: grid; }
+.thought figcaption > span:not(.avatar) { display: grid; }
 .thought figcaption time { font-size: 13px; }
 .thought-arrow { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--text);
   background: var(--bg-2); border: 1px solid var(--line); transition: background .15s, color .15s; }

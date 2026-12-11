@@ -27,20 +27,57 @@
       $("thoughtCount").textContent = `${at + 1} / ${list.length}`;
     }
 
-    fetch(`${API}?post=${encodeURIComponent(post)}`).then((r) => r.json()).then((d) => {
-      list = d.comments || [];
-      if (!list.length) { $("thoughtState").textContent = "Henüz düşünce paylaşılmadı. İlk yazan sen ol!"; return; }
-      $("thoughtState").hidden = true;
-      $("thoughtSlider").hidden = false;
+    let admin = false;
+    let loaded = false;
+
+    function draw() {
+      if (!loaded) return;
+      $("thoughtState").textContent = "Henüz düşünce paylaşılmadı. İlk yazan sen ol!";
+      $("thoughtState").hidden = list.length > 0;
+      $("thoughtSlider").hidden = !list.length;
       $("thoughtSlider").classList.toggle("is-single", list.length === 1);
       track.innerHTML = list.map((c) => `
-        <figure class="thought">
+        <figure class="thought" data-id="${esc(c.id)}">
           <blockquote>${esc(c.text).replace(/\n/g, "<br>")}</blockquote>
           <figcaption><span class="avatar avatar-sm" aria-hidden="true">${esc(c.name.charAt(0).toLocaleUpperCase("tr"))}</span>
-            <span><strong>${esc(c.name)}</strong><time class="muted" datetime="${new Date(c.created).toISOString()}">${trDate(c.created)}</time></span></figcaption>
+            <span><strong>${esc(c.name)}</strong><time class="muted" datetime="${new Date(c.created).toISOString()}">${trDate(c.created)}</time></span>
+            ${admin ? `<button class="comment-del" type="button" data-del title="Bu düşünceyi sil (yönetici)">Sil</button>` : ""}</figcaption>
         </figure>`).join("");
-      go(0);
+      go(Math.min(at, Math.max(list.length - 1, 0)));
+    }
+
+    fetch(`${API}?post=${encodeURIComponent(post)}`).then((r) => r.json()).then((d) => {
+      list = Yorum.merge(post, d.comments || []);
+      loaded = true;
+      draw();
     }).catch(() => { $("thoughtState").textContent = "Düşünceler şu an yüklenemedi."; });
+
+    userReady.then((u) => { if (u && Auth.isAdmin(u)) { admin = true; draw(); } });
+
+    // yönetici: düşünceyi sil
+    track.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-del]");
+      if (!b) return;
+      const id = b.closest("[data-id]").dataset.id;
+      if (!confirm("Bu düşünce siteden silinsin mi? Bu işlem geri alınamaz.")) return;
+      b.disabled = true;
+      try {
+        await Yorum.remove(post, id);
+        list = list.filter((c) => c.id !== id);
+        draw();
+      } catch (err) {
+        b.disabled = false;
+        alert(err.message);
+      }
+    });
+
+    // yeni gönderilen düşünce hemen kaydırıcıda görünür
+    box.addEventListener("yorum-eklendi", (e) => {
+      const c = e.detail;
+      list = list.filter((x) => x.id !== c.id).concat(c);
+      at = list.length - 1;
+      draw();
+    });
 
     $("thoughtPrev").addEventListener("click", () => go(at - 1));
     $("thoughtNext").addEventListener("click", () => go(at + 1));
@@ -82,7 +119,11 @@
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(r.status === 401 ? "Oturumun kapanmış, yeniden giriş yap." : d.error || "Gönderilemedi.");
         form.elements.text.value = "";
-        note(msg, "Teşekkürler! Yazın yönetici onayından sonra burada görünecek.", "ok");
+        if (d.comment) {
+          Yorum.added(post, d.comment);
+          box.dispatchEvent(new CustomEvent("yorum-eklendi", { detail: d.comment }));
+        }
+        note(msg, "Teşekkürler! Düşüncen yayınlandı.", "ok");
       } catch (err) {
         note(msg, err.message, "error");
       } finally {

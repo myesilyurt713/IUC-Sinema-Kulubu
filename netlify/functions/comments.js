@@ -1,15 +1,15 @@
-// Okur yorumları.
-// Yalnızca üyeler yorum gönderebilir; yorum "onay bekliyor" olarak saklanır ve sitede görünmez.
-// Yönetici panelinden onaylanan yorumlar yazının altında yayınlanır, reddedilenler silinir.
+// Okur yorumları ve etkinlik düşünceleri.
+// Yalnızca üyeler yazabilir; gönderilen yazı onay beklemeden hemen yayınlanır.
+// Yöneticiler istedikleri yorumu sitedeki yorumun yanındaki "Sil" düğmesiyle ya da panelden kaldırabilir.
 //
-//   GET  ?post=<yazı>                 → yazının onaylı yorumları (herkese açık)
-//   POST { post, text }               → yeni yorum gönder (üye girişi gerekir, onaya düşer)
-//   GET  ?admin=pending | approved    → yönetici: onay bekleyen / yayındaki yorumlar
-//   POST { action: approve | reject | remove, id, post } → yönetici işlemleri
+//   GET  ?post=<yazı>                 → yazının yorumları (herkese açık)
+//   POST { post, text }               → yeni yorum gönder (üye girişi gerekir, hemen yayınlanır)
+//   GET  ?admin=recent                → yönetici: son yorumlar (en yeni önce)
+//   POST { action: "remove", id, post } → yönetici: yorumu sil
 //
 // Saklama (Netlify Blobs, "comments" deposu):
-//   pending/<id>            onay bekleyen yorum
 //   approved/<yazı>/<id>    yayındaki yorum
+//   pending/<id>            eski onay sisteminden kalan yorum; yönetici paneli açılınca yayınlanır
 //   rate/<üye özeti>        aynı üyenin kısa sürede çok yorum göndermesini engellemek için
 const { json, store, hash, validSlug, postExists, parseBody, isAdmin, currentUser, displayName } = require("../lib/common");
 
@@ -47,35 +47,25 @@ exports.handler = async (event, context) => {
       const who = (user.user_metadata && user.user_metadata.full_name) || user.email || "yönetici";
 
       if (event.httpMethod === "GET") {
-        const prefix = q.admin === "approved" ? "approved/" : "pending/";
-        const items = await readAll(s, prefix);
-        items.sort((a, b) => (q.admin === "approved" ? b.created - a.created : a.created - b.created));
-        return json(200, { comments: items.slice(0, 200) });
+        // onay sistemi kaldırıldı: o zamandan kalan bekleyen yorumlar şimdi yayınlanır
+        const leftovers = await readAll(s, "pending/");
+        for (const c of leftovers) {
+          if (validSlug(c.post) && validId(c.id)) await s.setJSON(`approved/${c.post}/${c.id}`, c);
+          await s.delete(`pending/${c.id}`);
+        }
+        const items = [...(await readAll(s, "approved/")), ...leftovers.filter((c) => validSlug(c.post) && validId(c.id))];
+        const seen = new Set();
+        const unique = items.filter((c) => !seen.has(c.id) && seen.add(c.id));
+        unique.sort((a, b) => b.created - a.created);
+        return json(200, { comments: unique.slice(0, 200) });
       }
 
       const body = parseBody(event);
-      if (body.action === "approve") {
-        if (!validId(body.id)) return json(400, { error: "Geçersiz yorum." });
-        const c = await s.get(`pending/${body.id}`, { type: "json" });
-        if (!c) {
-          // zaten onaylanmışsa hata verme (aynı yorum iki kez onaylanabilir)
-          if (validSlug(body.post) && (await s.get(`approved/${body.post}/${body.id}`, { type: "json" }))) {
-            return json(200, { ok: true });
-          }
-          return json(404, { error: "Yorum bulunamadı. Başka bir yönetici işlemiş olabilir." });
-        }
-        await s.setJSON(`approved/${c.post}/${c.id}`, { ...c, approvedBy: who, approvedAt: Date.now() });
-        await s.delete(`pending/${c.id}`);
-        return json(200, { ok: true });
-      }
-      if (body.action === "reject") {
-        if (!validId(body.id)) return json(400, { error: "Geçersiz yorum." });
-        await s.delete(`pending/${body.id}`);
-        return json(200, { ok: true });
-      }
       if (body.action === "remove") {
-        if (!validId(body.id) || !validSlug(body.post)) return json(400, { error: "Geçersiz yorum." });
-        await s.delete(`approved/${body.post}/${body.id}`);
+        if (!validId(body.id)) return json(400, { error: "Geçersiz yorum." });
+        if (validSlug(body.post)) await s.delete(`approved/${body.post}/${body.id}`);
+        await s.delete(`pending/${body.id}`);
+        console.log(`yorum silindi: ${body.post}/${body.id} (${who})`);
         return json(200, { ok: true });
       }
       return json(400, { error: "Bilinmeyen işlem." });
@@ -110,8 +100,9 @@ exports.handler = async (event, context) => {
       await s.setJSON(ipKey, [...recent, now]);
 
       const id = now.toString(36) + hash(Math.random(), now).slice(0, 10);
-      await s.setJSON(`pending/${id}`, { id, post, name, email: user.email || "", user: user.sub || "", text, created: now });
-      return json(202, { ok: true });
+      const c = { id, post, name, email: user.email || "", user: user.sub || "", text, created: now };
+      await s.setJSON(`approved/${post}/${id}`, c);
+      return json(201, { ok: true, comment: publicView(c) });
     }
 
     return json(405, { error: "Desteklenmeyen istek." });

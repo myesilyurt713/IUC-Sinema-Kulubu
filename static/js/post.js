@@ -90,23 +90,52 @@
     const API = "/.netlify/functions/comments";
     const form = $("commentForm");
 
-    fetch(`${API}?post=${encodeURIComponent(post)}`).then((r) => r.json()).then((d) => {
-      const list = d.comments || [];
+    let list = [];
+    let admin = false;
+    let loaded = false;
+
+    function render() {
+      if (!loaded) return;
       $("commentCount").textContent = list.length ? `(${list.length})` : "";
       $("commentState").textContent = "Henüz yorum yok. İlk yorumu sen yaz!";
       $("commentState").hidden = list.length > 0;
       $("commentList").innerHTML = list.map((c) => `
-        <li class="comment">
+        <li class="comment" data-id="${esc(c.id)}">
           <div class="comment-head"><span class="avatar avatar-sm" aria-hidden="true">${esc(c.name.charAt(0).toLocaleUpperCase("tr"))}</span>
-            <strong>${esc(c.name)}</strong> <time class="muted" datetime="${new Date(c.created).toISOString()}">${trDate(c.created)}</time></div>
+            <strong>${esc(c.name)}</strong> <time class="muted" datetime="${new Date(c.created).toISOString()}">${trDate(c.created)}</time>
+            ${admin ? `<button class="comment-del" type="button" data-del title="Bu yorumu sil (yönetici)">Sil</button>` : ""}</div>
           <p>${esc(c.text).replace(/\n/g, "<br>")}</p>
         </li>`).join("");
+    }
+
+    fetch(`${API}?post=${encodeURIComponent(post)}`).then((r) => r.json()).then((d) => {
+      list = Yorum.merge(post, d.comments || []);
+      loaded = true;
+      render();
     }).catch(() => { $("commentState").textContent = "Yorumlar şu an yüklenemedi."; });
 
     userReady.then((u) => {
       $("commentLogin").hidden = !!u;
       form.hidden = !u;
       if (u) $("commentAs").textContent = Auth.displayName(u);
+      if (u && Auth.isAdmin(u)) { admin = true; render(); }
+    });
+
+    // yönetici: yorumu sil
+    $("commentList").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-del]");
+      if (!b) return;
+      const id = b.closest("li").dataset.id;
+      if (!confirm("Bu yorum siteden silinsin mi? Bu işlem geri alınamaz.")) return;
+      b.disabled = true;
+      try {
+        await Yorum.remove(post, id);
+        list = list.filter((c) => c.id !== id);
+        render();
+      } catch (err) {
+        b.disabled = false;
+        alert(err.message);
+      }
     });
 
     form.addEventListener("submit", async (e) => {
@@ -118,9 +147,14 @@
       btn.disabled = true;
       btn.textContent = "Gönderiliyor…";
       try {
-        await call(API, { post, text });
+        const d = await call(API, { post, text });
         form.elements.text.value = "";
-        note(msg, "Teşekkürler! Yorumun yönetici onayından sonra burada görünecek.", "ok");
+        if (d.comment) {
+          Yorum.added(post, d.comment);
+          list = list.filter((c) => c.id !== d.comment.id).concat(d.comment);
+          render();
+        }
+        note(msg, "Teşekkürler! Yorumun yayınlandı.", "ok");
       } catch (err) {
         note(msg, err.status === 401 ? "Oturumun kapanmış, yeniden giriş yap." : err.message, "error");
       } finally {
