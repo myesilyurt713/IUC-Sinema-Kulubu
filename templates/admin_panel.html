@@ -22,15 +22,13 @@
   <div id="listView">
     <section class="mod" id="moderation" aria-labelledby="modTitle">
       <div class="section-head">
-        <h2 id="modTitle">Onay bekleyen yorumlar <span class="count-pill" id="pendingCount" hidden></span></h2>
-        <button class="btn btn-ghost btn-sm" type="button" id="showApproved">Yayındaki yorumlar</button>
+        <h2 id="modTitle">Son yorumlar ve düşünceler <span class="count-pill" id="modCount" hidden></span></h2>
+        <button class="btn btn-ghost btn-sm" type="button" id="modToggle">Göster</button>
       </div>
-      <p class="muted" id="modState">Yorumlar yükleniyor…</p>
-      <ul class="mod-list" id="pendingList"></ul>
-      <div id="approvedBox" hidden>
-        <h3>Yayındaki yorumlar</h3>
-        <p class="muted" id="approvedState"></p>
-        <ul class="mod-list" id="approvedList"></ul>
+      <p class="muted small">Üyelerin yorumları ve etkinlik düşünceleri onay beklemeden hemen yayınlanır. Uygun olmayanları buradan ya da sitede yorumun yanındaki “Sil” düğmesiyle kaldırabilirsin.</p>
+      <div id="modBox" hidden>
+        <p class="muted" id="modState">Yorumlar yükleniyor…</p>
+        <ul class="mod-list" id="modList"></ul>
       </div>
     </section>
 
